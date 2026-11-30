@@ -144,9 +144,9 @@ intents:
   LuminositeLampe:
     data:
       - sentences:
-          - "(mets|mettre|passe|passer) [le|la|l'] {casa_lampe} à {casa_pourcent} [pourcent|pour cent]"
+          - "(mets|mettre|passe|passer) [le|la|l'] {casa_lampe} à <casa_luminosite>"
           # « bandeau cent », « lampes à cinquante pourcent ».
-          - "[le|la|l'] {casa_lampe} [à] {casa_pourcent} [pourcent|pour cent]"
+          - "[le|la|l'] {casa_lampe} [à] <casa_luminosite>"
       # « Bandeau à fond » : cent, sans le dire. La valeur est fixée ici, et
       # arrive au script comme si elle avait été dite.
       - sentences:
@@ -230,7 +230,7 @@ intents:
   LumiereNiveau:
     data:
       - sentences:
-          - "[la|les] (lumière|lumières|luminosité) [à] {casa_pourcent} [pourcent|pour cent]"
+          - "[la|les] (lumière|lumières|luminosité) [à] <casa_luminosite>"
       - sentences:
           - "[la|les] (lumière|lumières|luminosité) (à fond|au maximum|maximum|max)"
         slots:
@@ -308,7 +308,7 @@ intents:
           - "(allume|allumer) [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
       # « Lampes salon 50 », « mets les lumières de la cuisine à 30 pourcent ».
       - sentences:
-          - "[(mets|mettre|passe|passer|allume|règle)] [les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [à] {casa_pourcent} [pourcent|pour cent]"
+          - "[(mets|mettre|passe|passer|allume|règle)] [les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [à] <casa_luminosite>"
 
   PieceCouleur:
     data:
@@ -447,6 +447,24 @@ lists:
       to: 100
       step: 5
 
+  # L'échelle de 1 à 10, demandée le 30 novembre 2026 : « luminosité 3 »,
+  # c'est 30 %. Le multiplicateur rend directement le pourcentage, dans le
+  # même slot casa_pourcent : les scripts n'y voient pas de différence.
+  casa_niveau:
+    range:
+      type: number
+      from: 1
+      to: 10
+      multiplier: 10
+  # Sans le mot « pourcent », 5 et 10 sont des niveaux (50 et 100 %). Le
+  # pourcentage nu commence donc à 15, pour qu'aucun nombre n'ait deux sens.
+  casa_pourcent_haut:
+    range:
+      type: number
+      from: 15
+      to: 100
+      step: 5
+
   # out en français, comme casa_couleur : Speech-to-Phrase transcrit la
   # valeur de sortie, et Home Assistant la relit comme une phrase.
   casa_etat:
@@ -474,3 +492,9 @@ lists:
         out: "rose"
       - in: "blanc"
         out: "blanc"
+
+# Une luminosité dite : « 30 pourcent », « 30 » ou un niveau « 3 ». Avec
+# « pourcent », toujours un pourcentage (« dix pourcent » = 10 %) ; sans,
+# de 1 à 10 c'est un niveau, au-delà un pourcentage.
+expansion_rules:
+  casa_luminosite: "({casa_pourcent} (pourcent|pour cent)|{casa_niveau:casa_pourcent}|{casa_pourcent_haut:casa_pourcent})"
