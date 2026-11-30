@@ -66,6 +66,9 @@ intents:
           - "(augmente|augmenter|monte|monter) [la] (luminosité|lumière) (de|du|de la|des) {casa_lampe}"
           - "(augmente|augmenter|monte|monter) {casa_lampe}"
           - "{casa_lampe} plus [fort]"
+          # Dans une pièce nommée : « augmente luminosité cuisine »,
+          # « monte la lumière du salon ».
+          - "(augmente|augmenter|monte|monter) [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
   LuminositeMoins:
     data:
@@ -77,6 +80,7 @@ intents:
           - "(baisse|baisser|diminue|diminuer|réduis|réduire) [la] (luminosité|lumière) (de|du|de la|des) {casa_lampe}"
           - "(baisse|baisser|diminue|diminuer|réduis|réduire) {casa_lampe}"
           - "{casa_lampe} moins [fort]"
+          - "(baisse|baisser|diminue|diminuer|réduis|réduire) [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
   # Tamiser a quitté LuminositeMoins pour son propre intent : c'est le grand
   # pas, deux fois celui de « baisse ». « les lampes » a quitté le suffixe
@@ -92,6 +96,11 @@ intents:
           # « tamise les lampes de la douche », « salon tamisé ».
           - "(tamise|tamiser) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
           - "{casa_piece} (tamisé|tamisée|tamisés|tamisées)"
+          # « Baisse beaucoup la luminosité [de la cuisine] » : le grand pas,
+          # c'est tamiser.
+          - "(baisse|baisser|diminue|diminuer) beaucoup [la] (luminosité|lumière)"
+          - "(baisse|baisser|diminue|diminuer) beaucoup {casa_lampe}"
+          - "(baisse|baisser|diminue|diminuer) beaucoup [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
   # Le geste du soir : tout ce qui est allumé descend au plancher, d'un coup,
   # sans passer par des paliers.
@@ -115,6 +124,10 @@ intents:
           - "{casa_lampe} (éclairé|éclairée|éclairés|éclairées)"
           - "(éclaire|éclairer|illumine|illuminer) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
           - "{casa_piece} (éclairé|éclairée|éclairés|éclairées)"
+          # « Augmente beaucoup luminosité cuisine » : le grand pas, +30.
+          - "(augmente|augmenter|monte|monter) beaucoup [la] (luminosité|lumière)"
+          - "(augmente|augmenter|monte|monter) beaucoup {casa_lampe}"
+          - "(augmente|augmenter|monte|monter) beaucoup [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
   # Le jumeau de « tamise beaucoup » : ce qui est allumé monte à 100 %.
   EclaireBeaucoup:

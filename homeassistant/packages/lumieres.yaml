@@ -226,7 +226,8 @@ intent_script:
           variables:
             pas: 15
             lampe: "{{ casa_lampe | default('') }}"
-            piece: "{{ preferred_area_id | default('bedroom') }}"
+            piece: >-
+              {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
   LuminositeMoins:
     action:
@@ -236,7 +237,8 @@ intent_script:
           variables:
             pas: -15
             lampe: "{{ casa_lampe | default('') }}"
-            piece: "{{ preferred_area_id | default('bedroom') }}"
+            piece: >-
+              {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
   # Tamiser n'est plus un synonyme de baisser : c'est le grand pas, celui du
   # soir, quand on veut passer de la lumière de travail à la veilleuse d'un
