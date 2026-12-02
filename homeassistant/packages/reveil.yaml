@@ -810,7 +810,8 @@ intent_script:
           Pas de réveil en cours.
         {%- endif -%}
 
-  # « Bonne nuit », « bonne nuit dans 20 minutes ». L'effet est lent, il ne
+  # « Je vais dormir », « bonne nuit dans 20 minutes » — « bonne nuit » seul
+  # éteint tout depuis le 2 décembre 2026. L'effet est lent, il ne
   # se voit pas tout de suite : la phrase le confirme, avec la durée, et
   # dit la chambre trop chaude ou trop froide — le script ne le répète pas.
   CoucherSoleil:

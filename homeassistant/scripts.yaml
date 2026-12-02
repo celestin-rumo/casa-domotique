@@ -276,6 +276,27 @@ mood_off:
       continue_on_error: true
     - *ambiance_confirmee
 
+# « Au lit » (2 décembre 2026) : la lampe s'éteint, le bandeau reste en
+# veilleuse, 10 % d'un orange très chaud, plus rouge que Chillos. La musique
+# n'est pas touchée. Pas une ambiance d'input_select.mood : rien à rejouer,
+# c'est un geste. Le coucher en cours est arrêté, sinon il reposerait ses
+# lampes dans les 30 s. « Bonne nuit » éteint ensuite tout (mood_off).
+au_lit:
+  alias: Au lit
+  icon: mdi:bed
+  sequence:
+    - service: script.turn_off
+      target: { entity_id: [script.coucher, script.coucher_musique] }
+      continue_on_error: true
+    - service: light.turn_off
+      target: { entity_id: light.chambre }
+      continue_on_error: true
+    - service: light.turn_on
+      target: { entity_id: light.chambre_bandeau }
+      data:
+        brightness_pct: 10
+        rgb_color: [255, 70, 0]
+
 # LES AMBIANCES AJOUTÉES DEPUIS L'APP : six places, une par script, qui
 # lisent tout de leur input_text.ambiance_perso_N (packages/ambiances.yaml) :
 # le nom, la musique, le volume. Les lumières sont la scène d'identifiant

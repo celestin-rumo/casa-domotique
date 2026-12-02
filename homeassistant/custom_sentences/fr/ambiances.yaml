@@ -92,3 +92,10 @@ lists:
         out: "tout éteindre"
       - in: "(éteins|coupe) (tout|la maison)"
         out: "tout éteindre"
+      # « Bonne nuit » seul éteint tout (2 décembre 2026) ; « bonne nuit
+      # dans 20 minutes » reste le coucher de soleil (reveil.yaml).
+      - in: "bonne nuit"
+        out: "tout éteindre"
+      # La lampe éteinte, le bandeau en veilleuse orange (script.au_lit).
+      - in: "(au lit|on va au lit|je vais au lit)"
+        out: "au lit"

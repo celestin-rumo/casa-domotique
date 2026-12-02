@@ -89,6 +89,7 @@ intent_script:
             chillos: script.mood_chillos
             câlin: script.mood_calin
             tout éteindre: script.mood_off
+            au lit: script.au_lit
       - condition: template
         value_template: "{{ casa_ambiance in scripts }}"
       - service: script.turn_on

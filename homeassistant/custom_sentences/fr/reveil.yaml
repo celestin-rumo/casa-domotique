@@ -78,7 +78,8 @@ intents:
   CoucherSoleil:
     data:
       - sentences:
-          - "bonne nuit [dans {coucher_minutes} minutes]"
+          # « Bonne nuit » seul éteint tout (ambiances.yaml).
+          - "bonne nuit dans {coucher_minutes} minutes"
           - "[le] coucher [de soleil] [(en|sur|dans) {coucher_minutes} minutes]"
           - "(lance|démarre|mets) [le] coucher [de soleil] [(en|sur) {coucher_minutes} minutes]"
           - "(je vais|on va) (dormir|me coucher|se coucher)"
