@@ -439,7 +439,7 @@ lists:
     values:
       # « Bordeaux », « bambou », « bandeaux » : ce que le micro écrit pour
       # « bandeau » dit seul (14 décembre 2026).
-      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient)"
+      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre|lampe de chevet)"
         out: "lampe chambre"
@@ -491,7 +491,7 @@ lists:
 
   casa_lampe:
     values:
-      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient)"
+      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre)"
         out: "lampe chambre"
@@ -618,7 +618,8 @@ lists:
 # « pourcent », toujours un pourcentage (« dix pourcent » = 10 %) ; sans,
 # de 1 à 10 c'est un niveau, au-delà un pourcentage.
 expansion_rules:
-  casa_luminosite: "({casa_pourcent} (pourcent|pour cent)|{casa_niveau:casa_pourcent}|{casa_pourcent_haut:casa_pourcent})"
+  # « 10% » : Whisper écrit le signe, pas le mot.
+  casa_luminosite: "({casa_pourcent} (pourcent|pour cent|%)|{casa_niveau:casa_pourcent}|{casa_pourcent_haut:casa_pourcent})"
   # Ce que Whisper écrit pour les verbes courts, relevé au micro le 14
   # décembre 2026 : « Mais lampes froid », « Mes lumières roses », « Est un
   # bandeau », « Était un bandeau », « Éteint bandeau », « Allu, Blanc ». Des
@@ -626,5 +627,6 @@ expansion_rules:
   # phrases acceptent ce qu'il écrit. Trois règles, à utiliser partout où le
   # verbe ouvre un ordre court.
   mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|coupe|couper)"
+  # « Latin musique », « Et en musique » : « éteins musique » au micro.
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|latin|et en|coupe|couper)"
   allume: "(allume|allumer|allu|allumé)"

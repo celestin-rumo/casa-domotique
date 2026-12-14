@@ -29,13 +29,16 @@
 language: "fr"
 
 intents:
+  # <eteins> vient de lumieres.yaml (Home Assistant fusionne les règles de
+  # tous les fichiers) : il accepte ce que Whisper écrit pour « éteins » dit
+  # seul — « Latin musique », « Et en musique », relevés le 14 décembre 2026.
   ArreterMusique:
     data:
       - sentences:
-          - "(éteins|éteindre|coupe|couper) [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "<eteins> [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(stop|stoppe|stopper) [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(arrête|arrêter|arrete) [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
-          - "(éteins|coupe) le son [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "<eteins> le son [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "plus de musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           # Sans verbe.
           - "[la] musique (stop|off|coupée) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
