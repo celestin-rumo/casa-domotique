@@ -56,10 +56,16 @@ intents:
   # où il vient. Sans la première forme, le micro entendait « augmente
   # luminosité » et perdait le mot de la lampe en chemin, faute de tournure
   # qui l'accueille — constaté le 23 septembre 2026.
+  #
+  # « La lumière » au singulier n'est plus dans les tournures sans lampe :
+  # c'est un mot de casa_lampe depuis le 14 décembre 2026 (l'ampoule, dans
+  # la chambre), et « augmente la lumière » passe par la forme {casa_lampe}.
+  # Le garder des deux côtés donnait deux lectures à la même phrase. Avec
+  # une pièce nommée, il reste : « augmente la lumière de la cuisine ».
   LuminositePlus:
     data:
       - sentences:
-          - "(augmente|augmenter|monte|monter) [la] (luminosité|lumière)"
+          - "(augmente|augmenter|monte|monter) [la] luminosité"
           - "plus de lumière"
           - "(éclaire|éclairer) plus"
           - "(augmente|augmenter|monte|monter) {casa_lampe} [la] (luminosité|lumière)"
@@ -73,7 +79,7 @@ intents:
   LuminositeMoins:
     data:
       - sentences:
-          - "(baisse|baisser|diminue|diminuer|réduis|réduire) [la] (luminosité|lumière)"
+          - "(baisse|baisser|diminue|diminuer|réduis|réduire) [la] luminosité"
           - "moins de lumière"
           - "(éclaire|éclairer) moins"
           - "(baisse|baisser|diminue|diminuer|réduis|réduire) {casa_lampe} [la] (luminosité|lumière)"
@@ -88,7 +94,7 @@ intents:
   Tamise:
     data:
       - sentences:
-          - "(tamise|tamiser) [la lumière|la pièce]"
+          - "(tamise|tamiser) [la pièce]"
           - "(mets|mettre) en (veilleuse|tamisé)"
           - "(tamise|tamiser) {casa_lampe}"
           - "{casa_lampe} (tamisé|tamisée|tamisés|tamisées)"
@@ -98,7 +104,7 @@ intents:
           - "{casa_piece} (tamisé|tamisée|tamisés|tamisées)"
           # « Baisse beaucoup la luminosité [de la cuisine] » : le grand pas,
           # c'est tamiser.
-          - "(baisse|baisser|diminue|diminuer) beaucoup [la] (luminosité|lumière)"
+          - "(baisse|baisser|diminue|diminuer) beaucoup [la] luminosité"
           - "(baisse|baisser|diminue|diminuer) beaucoup {casa_lampe}"
           - "(baisse|baisser|diminue|diminuer) beaucoup [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
@@ -119,13 +125,13 @@ intents:
   Eclaire:
     data:
       - sentences:
-          - "(éclaire|éclairer|illumine|illuminer) [la lumière|la pièce]"
+          - "(éclaire|éclairer|illumine|illuminer) [la pièce]"
           - "(éclaire|éclairer|illumine|illuminer) {casa_lampe}"
           - "{casa_lampe} (éclairé|éclairée|éclairés|éclairées)"
           - "(éclaire|éclairer|illumine|illuminer) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
           - "{casa_piece} (éclairé|éclairée|éclairés|éclairées)"
           # « Augmente beaucoup luminosité cuisine » : le grand pas, +30.
-          - "(augmente|augmenter|monte|monter) beaucoup [la] (luminosité|lumière)"
+          - "(augmente|augmenter|monte|monter) beaucoup [la] luminosité"
           - "(augmente|augmenter|monte|monter) beaucoup {casa_lampe}"
           - "(augmente|augmenter|monte|monter) beaucoup [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
@@ -144,7 +150,7 @@ intents:
   LuminositeLampe:
     data:
       - sentences:
-          - "(mets|mettre|passe|passer) [le|la|l'] {casa_lampe} à <casa_luminosite>"
+          - "(mets|met|mais|mai|mettre|passe|passer) [le|la|l'] {casa_lampe} à <casa_luminosite>"
           # « bandeau cent », « lampes à cinquante pourcent ».
           - "[le|la|l'] {casa_lampe} [à] <casa_luminosite>"
       # « Bandeau à fond » : cent, sans le dire. La valeur est fixée ici, et
@@ -172,20 +178,23 @@ intents:
   LampesOff:
     data:
       - sentences:
-          - "(éteins|éteindre|coupe|couper) (les lampes|les lumières|la lumière|lumière|lumières|lampes)"
-      # « Lampe » au singulier : dans la chambre, la lampe de chevet seule,
-      # comme « éteins lampe chambre » ; ailleurs, les lampes de la pièce.
+          - "(éteins|éteindre|coupe|couper) (les lampes|les lumières|lumières|lampes)"
+      # Au SINGULIER — « lampe », « lumière » — : dans la chambre, l'ampoule
+      # seule, comme « éteins lampe chambre » ; ailleurs, les lampes de la
+      # pièce. Le pluriel reste toute la pièce. Règle posée le 14 décembre
+      # 2026 : dans la chambre, « lumière » est l'ampoule, « bandeau » le
+      # flux gradient.
       - sentences:
-          - "(éteins|éteindre|coupe|couper) [la] lampe"
+          - "(éteins|éteindre|coupe|couper) [la] (lampe|lumière)"
         slots:
           casa_seule: "oui"
 
   LampesOn:
     data:
       - sentences:
-          - "(allume|allumer) (les lampes|les lumières|la lumière|lumière|lumières|lampes)"
+          - "(allume|allumer) (les lampes|les lumières|lumières|lampes)"
       - sentences:
-          - "(allume|allumer) [la] lampe"
+          - "(allume|allumer) [la] (lampe|lumière)"
         slots:
           casa_seule: "oui"
 
@@ -216,23 +225,28 @@ intents:
   # anglais : Speech-to-Phrase transcrit la valeur de sortie, et Home
   # Assistant relit cette transcription comme une phrase. « red » ne se
   # relirait pas, « rouge » oui. Même raison que pour casa_ambiance.
+  # « met », « mais », « mai » : ce que Whisper écrit parfois pour « mets »
+  # (14 décembre 2026, « Mai lumière rose. »). Des homophones, pas des
+  # fautes ; le micro ne corrige pas, alors la phrase les accepte.
   CouleurLampe:
     data:
       - sentences:
-          - "(mets|mettre|passe|passer) [le|la|l'] {casa_lampe} en {casa_couleur}"
-          - "(mets|mettre|passe|passer) [le|la|l'] {casa_lampe} {casa_couleur}"
+          - "(mets|met|mais|mai|mettre|passe|passer) [le|la|l'] {casa_lampe} en {casa_couleur}"
+          - "(mets|met|mais|mai|mettre|passe|passer) [le|la|l'] {casa_lampe} {casa_couleur}"
           # « bandeau rouge », « lampes en bleu ».
           - "[le|la|l'] {casa_lampe} [en] {casa_couleur}"
 
-  # « Lumière 60 » : toute la pièce à ce pourcentage, sans nommer de
-  # lampe. Ce qui est allumé y va ; la pièce noire, toutes ses lampes
-  # s'allument à ce niveau (packages/lumieres.yaml).
+  # « Lumières 60 », « luminosité 60 » : toute la pièce à ce pourcentage,
+  # sans nommer de lampe. Ce qui est allumé y va ; la pièce noire, toutes
+  # ses lampes s'allument à ce niveau (packages/lumieres.yaml).
+  # « Lumière 60 » au singulier n'est plus ici : c'est une lampe nommée
+  # (casa_lampe), l'ampoule dans la chambre — LuminositeLampe.
   LumiereNiveau:
     data:
       - sentences:
-          - "[la|les] (lumière|lumières|luminosité) [à] <casa_luminosite>"
+          - "[les|la] (lumières|luminosité) [à] <casa_luminosite>"
       - sentences:
-          - "[la|les] (lumière|lumières|luminosité) (à fond|au maximum|maximum|max)"
+          - "[les|la] (lumières|luminosité) (à fond|au maximum|maximum|max)"
         slots:
           casa_pourcent: 100
 
@@ -313,7 +327,7 @@ intents:
   PieceCouleur:
     data:
       - sentences:
-          - "(mets|mettre|passe|passer|allume|allumer) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
+          - "(mets|met|mais|mai|mettre|passe|passer|allume|allumer) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           # La couleur avant la pièce : « lampe rose chambre ».
           - "[(mets|mettre|passe|passer|allume|allumer)] [les|la] (lampe|lampes|lumière|lumières) [en] {casa_couleur} [(dans|à|de|du|de la|dans la|dans le)] [la|le] {casa_piece}"
@@ -433,6 +447,16 @@ lists:
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre)"
         out: "lampe chambre"
+      # « Lumière » et « lampe » au singulier : dans la chambre, l'ampoule
+      # seule — le bandeau a son mot à lui — ; ailleurs, les lampes de la
+      # pièce (packages/lumieres.yaml). Demandé le 14 décembre 2026 :
+      # « mets lumière rose » posait la couleur sur l'ampoule ET le bandeau.
+      # L'article est dans la liste, pour les tournures qui écrivent
+      # {casa_lampe} sans en prévoir un (« augmente la lumière »).
+      - in: "(lumière|la lumière)"
+        out: "lumière"
+      - in: "(lampe|la lampe)"
+        out: "lampe"
       # Les lampes de la pièce du satellite, pour « mets les lampes en
       # rouge ».
       - in: "(les lampes|lampes)"

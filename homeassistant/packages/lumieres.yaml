@@ -88,9 +88,13 @@ script:
       # Aucun mot, ou « les lampes » : toute la pièce. « maison » : toutes les
       # lampes, toutes pièces confondues (« tamise partout »).
       zone: "{{ piece | default('bedroom') }}"
+      # « lumière » ou « lampe » au singulier : l'ampoule seule dans la
+      # chambre, où le bandeau a son propre mot ; ailleurs, la pièce (règle du
+      # 14 décembre 2026, même tournure dans les trois tables d'intent_script).
       candidates: >-
         {{ [mots[mot]] if mot in mots else
-           (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if (zone) == 'living_room' else [])))
+           (['light.chambre'] if mot in ['lumière', 'lampe'] and zone == 'bedroom' else
+            (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if (zone) == 'living_room' else []))))
            | select('match', 'light[.]')
            | reject('search', '_led_ring$') | select('has_value') | list }}
       allumees: >-
@@ -308,10 +312,13 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
-          # « les lampes » : celles de la pièce du satellite.
+          # « les lampes » : celles de la pièce du satellite. « lumière » ou
+          # « lampe » au singulier : l'ampoule seule dans la chambre, la pièce
+          # ailleurs (14 décembre 2026).
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
-               (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else []))
+               (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
                | select('match', 'light[.]') | reject('search', '_led_ring$')
                | select('has_value') | list }}
       - condition: template
@@ -338,8 +345,9 @@ intent_script:
   LampesOff:
     action:
       - variables:
-          # « éteins lampe » (casa_seule) dans la chambre : la lampe de
-          # chevet seule, comme « éteins lampe chambre ».
+          # « éteins lampe », « éteins la lumière » (casa_seule) dans la
+          # chambre : l'ampoule seule, comme « éteins lampe chambre ». Le
+          # pluriel (« éteins les lumières ») reste toute la pièce.
           cible: >-
             {{ ['light.chambre'] if casa_seule is defined and preferred_area_id | default('bedroom') == 'bedroom' else
                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else []))
@@ -353,8 +361,8 @@ intent_script:
   LampesOn:
     action:
       - variables:
-          # « allume lampe » (casa_seule) dans la chambre : la lampe de
-          # chevet seule, comme « allume lampe chambre ».
+          # « allume lampe », « allume la lumière » (casa_seule) dans la
+          # chambre : l'ampoule seule, comme « allume lampe chambre ».
           cible: >-
             {{ ['light.chambre'] if casa_seule is defined and preferred_area_id | default('bedroom') == 'bedroom' else
                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else []))
@@ -421,10 +429,12 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
-          # « les lampes » : celles de la pièce du satellite.
+          # « les lampes » : celles de la pièce du satellite ; « lumière » et
+          # « lampe » : l'ampoule dans la chambre, la pièce ailleurs.
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
-               (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else []))
+               (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
                | select('match', 'light[.]') | reject('search', '_led_ring$')
                | select('has_value') | list }}
       - condition: template
@@ -438,10 +448,14 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
-          # « les lampes » : celles de la pièce du satellite.
+          # « les lampes » : celles de la pièce du satellite ; « lumière » et
+          # « lampe » : l'ampoule dans la chambre, la pièce ailleurs. C'est ce
+          # qui fait que « mets lumière rose » dit dans la chambre ne touche
+          # plus le bandeau (14 décembre 2026).
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
-               (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else []))
+               (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
                | select('match', 'light[.]') | reject('search', '_led_ring$')
                | select('has_value') | list }}
           # `color_name` attend les noms CSS, donc de l'anglais. C'est la
