@@ -280,6 +280,21 @@ l'appartement.
 
 ## 1.9 La voix
 
+> **Le Pi n'utilise plus Speech-to-Phrase depuis le 14 décembre 2026.** Sa
+> reconnaissance est le module **Whisper** de Home Assistant OS (3.9.0),
+> langue `fr`, modèle `auto`, bibliothèque `auto` : pour le français, le
+> module choisit lui-même Fluid Speech Pro, qui transcrit tout en moins
+> d'une seconde sur le Pi 5. Il est relié par l'intégration Wyoming que Home
+> Assistant découvre tout seul (entité `stt.faster_whisper`), et l'assistant
+> « Assistant local ciblé » des deux Voice PE pointe dessus. Le module
+> Speech-to-Phrase reste installé, arrêté, démarrage manuel. Tout ce qui
+> suit sur Speech-to-Phrase — la recopie vers `/share`, la grammaire, les
+> mots qu'il ne connaît pas — vaut pour le banc Docker du portable et comme
+> histoire du dépôt, plus pour le Pi. Pour vérifier le micro sans parler :
+> `assist_pipeline/run` par WebSocket, `start_stage` et `end_stage` à `stt`,
+> avec un WAV 16 kHz mono tiré de `POST /api/tts_get_url` (piper, option
+> `preferred_format: wav`) ; ça transcrit sans rien déclencher.
+
 Quatre conteneurs de plus dans le compose, que Home Assistant est seul à
 parler : **whisper** et **speech-to-phrase** transcrivent ce qu'on dit,
 **piper** prononce la réponse, **openwakeword** guette le mot d'appel. Aucun

@@ -117,7 +117,8 @@ else
   echo "$tete" > "$MARQUE"
 fi
 
-# 4. Les phrases vocales, qui doivent vivre à DEUX endroits.
+# 4. Les phrases vocales, qui vivaient à DEUX endroits du temps de
+#    Speech-to-Phrase (remplacé par le module Whisper le 14 décembre 2026).
 #
 # Home Assistant les lit dans /config/custom_sentences, et c'est pour lui que
 # le lien symbolique existe. Le module Speech-to-Phrase, lui, ne voit pas ce
@@ -156,8 +157,19 @@ else
     done
     echo "   $nom : $(ls "$PHRASES_DST/$nom" 2>/dev/null | tr '\n' ' ')"
   done
+  # Depuis le 14 décembre 2026, le micro du Pi est le module Whisper, qui
+  # n'apprend rien : la recopie ne sert plus qu'au cas où Speech-to-Phrase
+  # serait relancé. On ne propose donc de le redémarrer que s'il tourne.
+  stp_actif=0
+  if { ha apps info core_speech-to-phrase --raw-json 2>/dev/null \
+       || ha addons info core_speech-to-phrase --raw-json 2>/dev/null; } \
+     | grep -q '"state": *"started"'; then
+    stp_actif=1
+  fi
   if [ "$neuf" = 0 ]; then
     echo "   déjà identiques : rien à réapprendre"
+  elif [ "$stp_actif" = 0 ]; then
+    echo "   recopiées ; Speech-to-Phrase est arrêté (le micro est Whisper), rien à redémarrer"
   elif demander "Redémarrer Speech-to-Phrase pour qu'il les réapprenne ?"; then
     # `ha addons` fonctionne encore, mais le Supervisor le déprécie au profit
     # de `ha apps` — message vu sur le Pi le 22 septembre 2026. On demande donc

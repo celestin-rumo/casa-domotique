@@ -52,8 +52,10 @@ services:
   # sur l'hôte, les joigne sur localhost. Les ports à donner à l'intégration
   # Wyoming Protocol sont donc ceux de gauche (TESTING.md 1.9).
 
-  # La reconnaissance du Pi : moins d'une seconde par phrase, parce qu'elle
-  # ne transcrit que ce que Home Assistant sait faire.
+  # L'ancienne reconnaissance du Pi : rapide parce qu'elle ne transcrit que
+  # ce que Home Assistant sait faire — et sourde au reste. Le vrai Pi (Home
+  # Assistant OS) l'a remplacée le 14 décembre 2026 par le module Whisper,
+  # voir le service suivant ; elle reste ici pour le banc de comparaison.
   speech-to-phrase:
     image: rhasspy/wyoming-speech-to-phrase
     container_name: casa-parole
@@ -93,10 +95,15 @@ services:
       - piper-data:/data
     restart: unless-stopped
 
-  # Whisper, en second : il comprend ce qui sort des phrases connues, mais
-  # met plusieurs secondes sur un Pi, d'où base-int8 plutôt que small-int8.
-  # Il ne sert que si un assistant vocal le choisit ; ce service peut être
-  # retiré sans rien casser.
+  # Whisper : il transcrit tout. Sur le vrai Pi, c'est le MODULE Whisper de
+  # Home Assistant OS (3.9.0) qui tient ce rôle depuis le 14 décembre 2026 :
+  # en français il charge Fluid Speech Pro (sherpa, dérivé de parakeet v3),
+  # moins d'une seconde par phrase sur un Pi 5. Cette image rhasspy-ci, elle,
+  # n'a que faster-whisper : base-int8 pour rester supportable sur un Pi 4,
+  # au prix de plusieurs secondes et d'une transcription médiocre en
+  # français. Si ce compose devait resservir sur un Pi 5, passer à
+  # l'image du module (ghcr.io/home-assistant/aarch64-addon-whisper) ou à
+  # un modèle sherpa.
   whisper:
     image: rhasspy/wyoming-whisper
     container_name: casa-whisper

@@ -36,7 +36,7 @@ flowchart TB
             assist["Assist<br/>custom_sentences/fr + intent_script"]
         end
         mass["Music Assistant"]
-        voix["speech-to-phrase · whisper<br/>piper · openwakeword (Wyoming)"]
+        voix["whisper (Fluid Speech Pro, fr)<br/>piper · openwakeword (Wyoming)"]
     end
     sat["Satellite vocal<br/>Voice PE · ESP32"]
     msuisse["MétéoSuisse"]
@@ -233,17 +233,38 @@ minute » en « Je suis debout ».
 
 ## La voix
 
-Quatre services Wyoming dans le compose — whisper et speech-to-phrase
-(reconnaissance), piper (synthèse), openwakeword (mot d'appel) — que seul
-Home Assistant joint, par leur nom de service. Un satellite ne parle qu'à
-Home Assistant.
+Trois rôles, tous par le protocole Wyoming, que seul Home Assistant joint :
+la reconnaissance (ce qu'on dit, en texte), la synthèse piper (la réponse,
+en voix) et, hors Voice PE qui le fait dans l'appareil, le mot d'appel
+openwakeword. Un satellite ne parle qu'à Home Assistant.
 
-Deux moteurs de reconnaissance pour deux machines. Whisper transcrit tout et
-demande un vrai processeur. Speech-to-Phrase ne transcrit que les phrases
-qu'on lui a apprises, et tient en moins d'une seconde sur un Pi : c'est lui
-sur le Pi. Il lit `custom_sentences/` dans le même format que Home
-Assistant, donc une phrase s'écrit une seule fois, au même endroit, pour
-être entendue et comprise.
+**Sur le Pi, depuis le 14 décembre 2026, la reconnaissance est le module
+Whisper** de Home Assistant OS, réglé en français. Pour cette langue, il
+charge un modèle Fluid Speech Pro (dérivé de parakeet v3, moteur sherpa)
+qui transcrit n'importe quelle phrase en moins d'une seconde sur le Pi 5 —
+mesuré à 0,8–1 s de bout en bout par WebSocket, modèle chaud. Le micro
+n'impose donc plus aucune grammaire : il écrit ce qu'il entend, ponctuation
+comprise, et c'est Home Assistant seul qui décide s'il comprend.
+
+Avant lui, c'était Speech-to-Phrase, qui ne transcrit que les phrases qu'on
+lui a apprises. Rapide sur un Pi 4, mais avec deux défauts devenus
+insupportables à mesure que `custom_sentences/` grossissait : une tournure
+non prévue est perdue sans un mot (`stt-no-text-recognized`), et la taille
+de la grammaire le ralentit — 3,5 à 9 s par phrase et quatre ordres sur dix
+perdus, constatés le 14 décembre 2026 avec 2,9 millions de tournures. Le
+module est resté installé mais arrêté, et ne redémarre plus au démarrage du
+Pi. Les commentaires du dépôt qui expliquent une phrase par « Speech-to-Phrase
+ne connaît pas ce mot » datent de cette époque : ils restent vrais comme
+histoire, plus comme contrainte.
+
+Ce que Whisper change dans l'écriture des phrases : plus besoin de compter
+les tournures ni d'économiser les articles, et les homophones comptent
+(« mets » s'écrit parfois « mais » ; les ordres intégrés s'en accommodent,
+une phrase maison doit prévoir les deux). Ce qu'il ne change pas : une
+phrase reste comprise seulement si Home Assistant ou le dépôt la connaît ;
+« baisse un peu la lumière du bureau » est transcrit parfaitement et ne
+correspond à rien. C'est la place d'un agent LLM en repli, option
+« Préférer le traitement local » de l'assistant, pas encore branché.
 
 Les phrases du dépôt sont dans `homeassistant/custom_sentences/fr/`, un
 fichier par sujet, et chacune nomme un intent que `intent_script` traite dans
@@ -280,7 +301,7 @@ le dit (« je n'ai pas les prévisions ») plutôt que de se tromper.
 | Lever de soleil | `script.reveil`, `script.reveil_musique`, `script.reveil_stop` | définis (`packages/reveil.yaml`) |
 | NPA MétéoSuisse | `input_text.meteo_npa` | 1700 par défaut, **à changer** |
 | Capteur de la pièce (Sonoff SNZB-02P, ZHA) | `sensor.temperature_interieure`, `sensor.humidite_interieure` | simulés en dev, **à renommer** sur le Pi |
-| Voix : speech-to-phrase, whisper, piper, openwakeword | intégration Wyoming Protocol, par l'interface | à lier (TESTING.md 1.9) |
+| Voix : whisper (`stt.faster_whisper`), piper (`tts.piper`) | intégration Wyoming Protocol, par l'interface ; assistant « Assistant local ciblé » sur les deux Voice PE | liés sur le Pi (14 décembre 2026) |
 | Clé Zigbee | vue seule sous Home Assistant OS ; `ZIGBEE_DEVICE` de `app/.env` sous Docker | branchée sur le Pi |
 | Playlist Chillos | table de `script.play_playlist` | définie |
 
