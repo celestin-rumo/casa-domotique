@@ -36,7 +36,7 @@ intents:
   EteindreSaufBandeau:
     data:
       - sentences:
-          - "(éteins|éteindre|coupe|couper) (les lumières|les lampes|toutes les lumières|toutes les lampes|tout) sauf (le bandeau|le flux gradient|le gradient)"
+          - "<eteins> (les lumières|les lampes|toutes les lumières|toutes les lampes|tout) sauf (le bandeau|le flux gradient|le gradient)"
           - "(éteins|coupe) tout sauf (le bandeau|le flux gradient|le gradient)"
           - "(garde|laisse) (le bandeau|le flux gradient) [allumé] et (éteins|coupe) le reste"
           # Dit à l'envers : ce qu'on garde plutôt que ce qu'on éteint. Avec
@@ -150,7 +150,7 @@ intents:
   LuminositeLampe:
     data:
       - sentences:
-          - "(mets|met|mais|mai|mettre|passe|passer) [le|la|l'] {casa_lampe} à <casa_luminosite>"
+          - "<mets> [le|la|l'] {casa_lampe} à <casa_luminosite>"
           # « bandeau cent », « lampes à cinquante pourcent ».
           - "[le|la|l'] {casa_lampe} [à] <casa_luminosite>"
       # « Bandeau à fond » : cent, sans le dire. La valeur est fixée ici, et
@@ -178,23 +178,23 @@ intents:
   LampesOff:
     data:
       - sentences:
-          - "(éteins|éteindre|coupe|couper) (les lampes|les lumières|lumières|lampes)"
+          - "<eteins> (les lampes|les lumières|lumières|lampes)"
       # Au SINGULIER — « lampe », « lumière » — : dans la chambre, l'ampoule
       # seule, comme « éteins lampe chambre » ; ailleurs, les lampes de la
       # pièce. Le pluriel reste toute la pièce. Règle posée le 14 décembre
       # 2026 : dans la chambre, « lumière » est l'ampoule, « bandeau » le
       # flux gradient.
       - sentences:
-          - "(éteins|éteindre|coupe|couper) [la] (lampe|lumière)"
+          - "<eteins> [la] (lampe|lumière)"
         slots:
           casa_seule: "oui"
 
   LampesOn:
     data:
       - sentences:
-          - "(allume|allumer) (les lampes|les lumières|lumières|lampes)"
+          - "<allume> (les lampes|les lumières|lumières|lampes)"
       - sentences:
-          - "(allume|allumer) [la] (lampe|lumière)"
+          - "<allume> [la] (lampe|lumière)"
         slots:
           casa_seule: "oui"
 
@@ -205,8 +205,8 @@ intents:
   AllumerTout:
     data:
       - sentences:
-          - "(allume|allumer) tout"
-          - "(allume|allumer) toutes les lampes"
+          - "<allume> tout"
+          - "<allume> toutes les lampes"
           - "tout (allumé|on)"
 
   # La couleur avec le verbe « mets », qui manque au micro.
@@ -225,16 +225,49 @@ intents:
   # anglais : Speech-to-Phrase transcrit la valeur de sortie, et Home
   # Assistant relit cette transcription comme une phrase. « red » ne se
   # relirait pas, « rouge » oui. Même raison que pour casa_ambiance.
-  # « met », « mais », « mai » : ce que Whisper écrit parfois pour « mets »
-  # (14 décembre 2026, « Mai lumière rose. »). Des homophones, pas des
-  # fautes ; le micro ne corrige pas, alors la phrase les accepte.
+  # Avec, depuis le 14 décembre 2026, une saturation facultative après la
+  # couleur : « lampe rose pâle », « bandeau bleu vif » (casa_sat, et
+  # script.lumiere_couleur qui pose teinte et saturation ensemble).
   CouleurLampe:
     data:
       - sentences:
-          - "(mets|met|mais|mai|mettre|passe|passer) [le|la|l'] {casa_lampe} en {casa_couleur}"
-          - "(mets|met|mais|mai|mettre|passe|passer) [le|la|l'] {casa_lampe} {casa_couleur}"
-          # « bandeau rouge », « lampes en bleu ».
-          - "[le|la|l'] {casa_lampe} [en] {casa_couleur}"
+          - "[<mets>] [le|la|l'] {casa_lampe} [en] {casa_couleur} [{casa_sat}]"
+
+  # LA SATURATION ET LA TEINTE, demandées le 14 décembre 2026 — l'app les
+  # règle au curseur, la voix le peut aussi. « Lampe pastel », « bandeau
+  # vif » : la saturation seule, la teinte ne bouge pas. « Lampe saturation
+  # 60 », « saturation à 30 pourcent » : en chiffres. « Plus vif », « moins
+  # vif », « plus pâle » : un pas de 25. « Lampe teinte 120 », « teinte à
+  # 300 » : la teinte en degrés, comme le curseur de l'app, saturation
+  # inchangée. Sans lampe nommée : l'ampoule dans la chambre, la pièce
+  # ailleurs, comme pour la couleur.
+  SaturationLampe:
+    data:
+      - sentences:
+          - "[<mets>] [le|la|l'] {casa_lampe} [en] {casa_sat}"
+          - "[<mets>] [le|la|l'] {casa_lampe} saturation [à] {casa_pourcent} [pourcent|pour cent]"
+          - "[<mets>] [la] saturation (de|du|de la|de l') [le|la|l'] {casa_lampe} [à] {casa_pourcent} [pourcent|pour cent]"
+          - "[<mets>] [la] saturation [à] {casa_pourcent} [pourcent|pour cent]"
+
+  SaturationPas:
+    data:
+      - sentences:
+          - "[le|la|l'] {casa_lampe} (plus|un peu plus) {casa_sat}"
+          - "(plus|un peu plus) {casa_sat}"
+        slots:
+          casa_sens_sat: "plus"
+      - sentences:
+          - "[le|la|l'] {casa_lampe} (moins|un peu moins) {casa_sat}"
+          - "(moins|un peu moins) {casa_sat}"
+        slots:
+          casa_sens_sat: "moins"
+
+  TeinteLampe:
+    data:
+      - sentences:
+          - "[<mets>] [le|la|l'] {casa_lampe} teinte [à] {casa_teinte} [degrés]"
+          - "[<mets>] [la] teinte (de|du|de la|de l') [le|la|l'] {casa_lampe} [à] {casa_teinte} [degrés]"
+          - "[<mets>] [la] teinte [à] {casa_teinte} [degrés]"
 
   # « Lumières 60 », « luminosité 60 » : toute la pièce à ce pourcentage,
   # sans nommer de lampe. Ce qui est allumé y va ; la pièce noire, toutes
@@ -262,11 +295,11 @@ intents:
       # parle. Ne plus compter sur l'ordre intégré, qui ne connaît « bandeau »
       # que par un alias du registre.
       - sentences:
-          - "(éteins|éteindre|coupe|couper) [le|la|l'] {casa_lampe_nom:casa_lampe}"
+          - "<eteins> [le|la|l'] {casa_lampe_nom:casa_lampe}"
         slots:
           casa_etat: "éteint"
       - sentences:
-          - "(allume|allumer) [le|la|l'] {casa_lampe_nom:casa_lampe}"
+          - "<allume> [le|la|l'] {casa_lampe_nom:casa_lampe}"
         slots:
           casa_etat: "allumé"
 
@@ -296,30 +329,30 @@ intents:
       # alors 7 à 14 secondes par phrase et en laissait tomber la plupart
       # (27 novembre 2026). Avant d'ajouter une option ici, compter.
       - sentences:
-          - "(éteins|éteindre|coupe|couper) [les lampes|les lumières] [la|le] {casa_piece} et [la|le] {casa_piece:casa_piece_2}"
-          - "(éteins|éteindre|coupe|couper) (les lampes|les lumières) (du|de la) {casa_piece} et (du|de la) {casa_piece:casa_piece_2}"
-          - "(éteins|éteindre|coupe|couper) [les lampes|les lumières] {casa_piece} [et] {casa_piece:casa_piece_2} et {casa_piece:casa_piece_3}"
-          - "(éteins|éteindre|coupe|couper) [les lampes|les lumières] (la|le) {casa_piece} [et] (la|le) {casa_piece:casa_piece_2} et (la|le) {casa_piece:casa_piece_3}"
+          - "<eteins> [les lampes|les lumières] [la|le] {casa_piece} et [la|le] {casa_piece:casa_piece_2}"
+          - "<eteins> (les lampes|les lumières) (du|de la) {casa_piece} et (du|de la) {casa_piece:casa_piece_2}"
+          - "<eteins> [les lampes|les lumières] {casa_piece} [et] {casa_piece:casa_piece_2} et {casa_piece:casa_piece_3}"
+          - "<eteins> [les lampes|les lumières] (la|le) {casa_piece} [et] (la|le) {casa_piece:casa_piece_2} et (la|le) {casa_piece:casa_piece_3}"
       - sentences:
-          - "(éteins|éteindre|coupe|couper) [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
+          - "<eteins> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} {casa_etat_off}"
           # « Lampe » au singulier, comme on le dit : « éteins lampe salon ».
           # Pas pour la chambre, où « lampe chambre » est la lampe de chevet
           # seule (casa_lampe) : d'où casa_piece_lampe, sans elle.
-          - "(éteins|éteindre|coupe|couper) [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
+          - "<eteins> [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
 
   PieceAllumer:
     data:
       # Plusieurs pièces : « allume salon et couloir ».
       - sentences:
-          - "(allume|allumer) [les lampes|les lumières] [la|le] {casa_piece} et [la|le] {casa_piece:casa_piece_2}"
-          - "(allume|allumer) (les lampes|les lumières) (du|de la) {casa_piece} et (du|de la) {casa_piece:casa_piece_2}"
-          - "(allume|allumer) [les lampes|les lumières] {casa_piece} [et] {casa_piece:casa_piece_2} et {casa_piece:casa_piece_3}"
-          - "(allume|allumer) [les lampes|les lumières] (la|le) {casa_piece} [et] (la|le) {casa_piece:casa_piece_2} et (la|le) {casa_piece:casa_piece_3}"
+          - "<allume> [les lampes|les lumières] [la|le] {casa_piece} et [la|le] {casa_piece:casa_piece_2}"
+          - "<allume> (les lampes|les lumières) (du|de la) {casa_piece} et (du|de la) {casa_piece:casa_piece_2}"
+          - "<allume> [les lampes|les lumières] {casa_piece} [et] {casa_piece:casa_piece_2} et {casa_piece:casa_piece_3}"
+          - "<allume> [les lampes|les lumières] (la|le) {casa_piece} [et] (la|le) {casa_piece:casa_piece_2} et (la|le) {casa_piece:casa_piece_3}"
       - sentences:
-          - "(allume|allumer) [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
+          - "<allume> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} (allumées|allumé|on)"
-          - "(allume|allumer) [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
+          - "<allume> [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
       # « Lampes salon 50 », « mets les lumières de la cuisine à 30 pourcent ».
       - sentences:
           - "[(mets|mettre|passe|passer|allume|règle)] [les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [à] <casa_luminosite>"
@@ -327,7 +360,7 @@ intents:
   PieceCouleur:
     data:
       - sentences:
-          - "(mets|met|mais|mai|mettre|passe|passer|allume|allumer) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
+          - "(<mets>|<allume>) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           # La couleur avant la pièce : « lampe rose chambre ».
           - "[(mets|mettre|passe|passer|allume|allumer)] [les|la] (lampe|lampes|lumière|lumières) [en] {casa_couleur} [(dans|à|de|du|de la|dans la|dans le)] [la|le] {casa_piece}"
@@ -337,10 +370,23 @@ intents:
   PieceBlanc:
     data:
       - sentences:
-          - "[(mets|passe|allume)] [les] (lampe|lampes|lumières) [(du|de la|dans la|dans le|au)] {casa_piece} [en] [blanc] {casa_blanc}"
-          - "[(mets|passe|allume)] [les] (lampe|lampes|lumières) [en] [blanc] {casa_blanc} [(dans la|dans le|au)] {casa_piece}"
-          - "[(mets|passe|allume)] [les] (lampes|lumières|la lumière) [en] [blanc] {casa_blanc}"
+          - "[(<mets>|<allume>)] [les] (lampe|lampes|lumières) [(du|de la|dans la|dans le|au)] {casa_piece} [en] [blanc] {casa_blanc}"
+          - "[(<mets>|<allume>)] [les] (lampe|lampes|lumières) [en] [blanc] {casa_blanc} [(dans la|dans le|au)] {casa_piece}"
           - "{casa_piece} [en] [blanc] {casa_blanc}"
+
+  # Sans pièce, par le mot de la lampe : « lampe froide », « lumière
+  # chaude », « bandeau neutre », « les lampes claires ». Dans la chambre,
+  # « lampe » et « lumière » sont l'ampoule ; « les lampes », la pièce.
+  # Demandé le 14 décembre 2026 : « Lampe froid » ne correspondait à rien.
+  LampeBlanc:
+    data:
+      - sentences:
+          - "[(<mets>|<allume>)] [le|la|l'] {casa_lampe} [en] [blanc] {casa_blanc}"
+
+  LampeBlancPas:
+    data:
+      - sentences:
+          - "[le|la|l'] {casa_lampe} (plus|un peu plus) {casa_sens}"
 
   # Un palier de blanc vers le chaud ou vers le froid, sur les lampes
   # allumées : « plus chaud », « lampes cuisine plus froides », « réchauffe
@@ -391,7 +437,9 @@ lists:
   # sans « les lampes », qui est LampesOff.
   casa_lampe_nom:
     values:
-      - in: "(bandeau|flux gradient|gradient)"
+      # « Bordeaux », « bambou », « bandeaux » : ce que le micro écrit pour
+      # « bandeau » dit seul (14 décembre 2026).
+      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient)"
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre|lampe de chevet)"
         out: "lampe chambre"
@@ -443,7 +491,7 @@ lists:
 
   casa_lampe:
     values:
-      - in: "(bandeau|flux gradient|gradient)"
+      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient)"
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre)"
         out: "lampe chambre"
@@ -453,7 +501,12 @@ lists:
       # « mets lumière rose » posait la couleur sur l'ampoule ET le bandeau.
       # L'article est dans la liste, pour les tournures qui écrivent
       # {casa_lampe} sans en prévoir un (« augmente la lumière »).
-      - in: "(lumière|la lumière)"
+      # Le pluriel aussi, vers le même mot : le micro écrit « Mes lumières
+      # roses » pour « mets lumière rose ». Dans ces phrases-là (couleur,
+      # luminosité, blanc d'une lampe nommée), « lumières » est donc
+      # l'ampoule ; « les lampes », en dessous, reste la pièce, et
+      # « éteins les lumières » (LampesOff) reste la pièce aussi.
+      - in: "(lumière|la lumière|lumières|les lumières)"
         out: "lumière"
       - in: "(lampe|la lampe)"
         out: "lampe"
@@ -498,27 +551,80 @@ lists:
       - in: "(éteint|éteinte|éteints|éteintes|off)"
         out: "éteint"
 
+  # Les couleurs, au masculin, au féminin et au pluriel : le micro accorde
+  # comme il veut (« lumières roses »). La teinte et la saturation de chaque
+  # mot sont dans script.lumiere_couleur (packages/lumieres.yaml), depuis le
+  # 14 décembre 2026 ; avant, huit noms CSS seulement.
   casa_couleur:
     values:
-      - in: "rouge"
+      - in: "(rouge|rouges)"
         out: "rouge"
-      - in: "bleu"
-        out: "bleu"
-      - in: "vert"
-        out: "vert"
-      - in: "violet"
-        out: "violet"
-      - in: "orange"
+      - in: "(corail|saumon)"
+        out: "corail"
+      - in: "(orange|oranges|orangé|orangée)"
         out: "orange"
-      - in: "jaune"
+      - in: "(ambre|ambré|ambrée)"
+        out: "ambre"
+      - in: "(or|doré|dorée|dorés|dorées)"
+        out: "or"
+      - in: "(jaune|jaunes)"
         out: "jaune"
-      - in: "rose"
+      - in: "(citron|vert citron|lime)"
+        out: "citron"
+      - in: "(vert|verte|verts|vertes)"
+        out: "vert"
+      - in: "(menthe|vert menthe)"
+        out: "menthe"
+      - in: "(turquoise|turquoises)"
+        out: "turquoise"
+      - in: "cyan"
+        out: "cyan"
+      - in: "(bleu ciel|ciel|azur)"
+        out: "bleu ciel"
+      - in: "(bleu|bleue|bleus|bleues)"
+        out: "bleu"
+      - in: "indigo"
+        out: "indigo"
+      - in: "(lavande|lilas|mauve)"
+        out: "lavande"
+      - in: "(violet|violette|violets|violettes|pourpre)"
+        out: "violet"
+      - in: "(magenta|fuchsia|fushia)"
+        out: "magenta"
+      - in: "(rose|roses)"
         out: "rose"
-      - in: "blanc"
+      - in: "(blanc|blanche|blancs|blanches)"
         out: "blanc"
+
+  # La saturation en mots : vif (100 %) ou pastel (35 %). Pas « clair » ni
+  # « doux », qui sont des blancs (casa_blanc) : « lampe claire » doit
+  # rester un blanc.
+  casa_sat:
+    values:
+      - in: "(vif|vive|vifs|vives|saturé|saturée|saturés|saturées|intense|intenses|franc|franche)"
+        out: "vif"
+      - in: "(pastel|pastels|pâle|pâles|pale|pales|délavé|délavée|léger|légère|tendre)"
+        out: "pastel"
+
+  # La teinte en degrés, comme le curseur de l'app : 0 rouge, 120 vert, 240
+  # bleu, 300 magenta.
+  casa_teinte:
+    range:
+      type: number
+      from: 0
+      to: 360
 
 # Une luminosité dite : « 30 pourcent », « 30 » ou un niveau « 3 ». Avec
 # « pourcent », toujours un pourcentage (« dix pourcent » = 10 %) ; sans,
 # de 1 à 10 c'est un niveau, au-delà un pourcentage.
 expansion_rules:
   casa_luminosite: "({casa_pourcent} (pourcent|pour cent)|{casa_niveau:casa_pourcent}|{casa_pourcent_haut:casa_pourcent})"
+  # Ce que Whisper écrit pour les verbes courts, relevé au micro le 14
+  # décembre 2026 : « Mais lampes froid », « Mes lumières roses », « Est un
+  # bandeau », « Était un bandeau », « Éteint bandeau », « Allu, Blanc ». Des
+  # homophones, pas des fautes : le micro ne connaît pas nos mots, alors les
+  # phrases acceptent ce qu'il écrit. Trois règles, à utiliser partout où le
+  # verbe ouvre un ordre court.
+  mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|coupe|couper)"
+  allume: "(allume|allumer|allu|allumé)"

@@ -177,12 +177,17 @@ script:
       pas:
         description: "Un palier relatif : -20 plus chaud, 20 plus froid"
         example: -20
+      lampes:
+        description: "Des entity_id précis, à la place de la zone (« lampe froide »)"
+        example: "['light.chambre']"
     variables:
       z: "{{ zone | default('bedroom') }}"
       m: "{{ mot | default('') | trim }}"
+      fixes: "{{ lampes | default([]) }}"
       toutes: >-
-        {{ (states.light | map(attribute='entity_id') | list if z == 'maison'
-            else (area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + ((states.light | map(attribute='entity_id') | select('search', m) | list) if m else []))
+        {{ (fixes if fixes | count > 0 else
+            (states.light | map(attribute='entity_id') | list if z == 'maison'
+             else (area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + ((states.light | map(attribute='entity_id') | select('search', m) | list) if m else [])))
            | select('match', 'light[.]') | reject('search', '_led_ring$')
            | select('has_value') | unique | list }}
       # Celles qui savent faire du blanc ; pour un pas, allumées seulement.
@@ -207,6 +212,86 @@ script:
         target: { entity_id: "{{ ids }}" }
         data:
           color_temp_kelvin: "{{ (chaud + (froid - chaud) * cible_pos | int / 100) | round(0) | int }}"
+
+  # La couleur d'une lampe en teinte et saturation, les deux curseurs de
+  # l'app (14 décembre 2026). Un mot de couleur donne une teinte ET une
+  # saturation de départ — « rose » est un rose, pas un rouge délavé ni un
+  # magenta — ; « vif » et « pastel » ou un nombre posent la saturation seule,
+  # et un pas la fait glisser depuis la valeur actuelle de CHAQUE lampe ; la
+  # teinte en degrés ne touche pas la saturation. Ce qui n'est pas dit reste
+  # ce qu'il est. Une lampe éteinte s'allume : on lui demande une couleur.
+  #
+  # `hs_color` plutôt que `color_name` : les noms CSS ne connaissent ni
+  # l'ambre ni la lavande, et « pink » y est presque blanc.
+  lumiere_couleur:
+    alias: Lumières · teinte et saturation
+    icon: mdi:palette
+    mode: restart
+    fields:
+      lampes:
+        description: "Les entity_id visés"
+        example: "['light.chambre']"
+      couleur:
+        description: "Un mot de casa_couleur, ou rien"
+        example: rose
+      saturation:
+        description: "0 à 100, ou « vif » / « pastel », ou rien"
+        example: 60
+      teinte:
+        description: "0 à 360 degrés, ou rien"
+        example: 120
+      pas:
+        description: "Un pas de saturation, +25 ou -25, ou rien"
+        example: -25
+    variables:
+      ids: "{{ lampes | default([]) }}"
+      c: "{{ couleur | default('') | trim }}"
+      # teinte en degrés, saturation de départ en pourcent.
+      teintes:
+        rouge: [0, 100]
+        corail: [14, 70]
+        orange: [30, 100]
+        ambre: [42, 100]
+        or: [48, 85]
+        jaune: [58, 100]
+        citron: [80, 100]
+        vert: [120, 100]
+        menthe: [150, 65]
+        turquoise: [172, 100]
+        cyan: [185, 100]
+        bleu ciel: [205, 65]
+        bleu: [240, 100]
+        indigo: [255, 100]
+        lavande: [265, 45]
+        violet: [280, 100]
+        magenta: [305, 100]
+        rose: [335, 65]
+        blanc: [0, 0]
+      s_dit: "{{ {'vif': 100, 'pastel': 35}.get(saturation | default(''), saturation | default('')) }}"
+    sequence:
+      - condition: template
+        value_template: "{{ ids | count > 0 and (c == '' or c in teintes) }}"
+      - repeat:
+          for_each: "{{ ids }}"
+          sequence:
+            - variables:
+                actuel: "{{ state_attr(repeat.item, 'hs_color') or [0, 0] }}"
+                h: >-
+                  {{ (teinte | int) % 360 if teinte is defined and teinte != '' else
+                     (teintes[c][0] if c in teintes else actuel[0] | int) }}
+                s: >-
+                  {%- set base = teintes[c][1] if c in teintes else actuel[1] | int -%}
+                  {%- if s_dit != '' -%}
+                    {{ [[s_dit | int(base), 0] | max, 100] | min }}
+                  {%- elif pas is defined and pas != '' -%}
+                    {{ [[(actuel[1] | int) + (pas | int), 10] | max, 100] | min }}
+                  {%- else -%}
+                    {{ base }}
+                  {%- endif -%}
+            - service: light.turn_on
+              target: { entity_id: "{{ repeat.item }}" }
+              data:
+                hs_color: "{{ [h | int, s | int] }}"
 
 # Aucun `speech` nulle part : l'assistant ne confirme pas ce qui se voit. La
 # règle du dépôt, posée le 22 septembre 2026, vaut ici comme pour les
@@ -458,25 +543,122 @@ intent_script:
                 (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
                | select('match', 'light[.]') | reject('search', '_led_ring$')
                | select('has_value') | list }}
-          # `color_name` attend les noms CSS, donc de l'anglais. C'est la
-          # seule traduction du dépôt, et elle vit ici plutôt que dans les
-          # phrases : là-bas, un `out` anglais casserait la relecture.
-          teintes:
-            rouge: red
-            bleu: blue
-            vert: green
-            violet: purple
-            orange: orange
-            jaune: yellow
-            rose: pink
-            blanc: white
-      # Un mot inconnu s'arrête ici plutôt que d'allumer au hasard.
+      # Le mot de couleur, et la saturation si elle est dite (« rose pâle »),
+      # traduits par script.lumiere_couleur ; un mot inconnu s'y arrête.
       - condition: template
-        value_template: "{{ cible | count > 0 and casa_couleur in teintes }}"
-      - service: light.turn_on
-        target: { entity_id: "{{ cible }}" }
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_couleur
         data:
-          color_name: "{{ teintes[casa_couleur] }}"
+          lampes: "{{ cible }}"
+          couleur: "{{ casa_couleur }}"
+          saturation: "{{ casa_sat | default('') }}"
+
+  # LA SATURATION ET LA TEINTE d'une lampe nommée — ou, sans lampe, de
+  # l'ampoule dans la chambre et des lampes de la pièce ailleurs. Même
+  # cible que CouleurLampe ; `casa_lampe` peut être absent, d'où le
+  # default('') (la panne du 23 septembre, encore).
+  SaturationLampe:
+    action:
+      - variables:
+          lampes:
+            bandeau: light.chambre_bandeau
+            lampe chambre: light.chambre
+          mot: "{{ casa_lampe | default('') }}"
+          cible: >-
+            {{ [lampes[mot]] if mot in lampes else
+               (['light.chambre'] if mot in ['lumière', 'lampe', ''] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
+               | select('match', 'light[.]') | reject('search', '_led_ring$')
+               | select('has_value') | list }}
+      - condition: template
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_couleur
+        data:
+          lampes: "{{ cible }}"
+          saturation: "{{ casa_sat | default(casa_pourcent | default('')) }}"
+
+  # « Plus vif » monte la saturation, « plus pâle » la baisse ; « moins vif »
+  # la baisse, « moins pâle » la monte. Un pas de 25 depuis chaque lampe.
+  SaturationPas:
+    action:
+      - variables:
+          lampes:
+            bandeau: light.chambre_bandeau
+            lampe chambre: light.chambre
+          mot: "{{ casa_lampe | default('') }}"
+          cible: >-
+            {{ [lampes[mot]] if mot in lampes else
+               (['light.chambre'] if mot in ['lumière', 'lampe', ''] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
+               | select('match', 'light[.]') | reject('search', '_led_ring$')
+               | select('has_value') | list }}
+      - condition: template
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_couleur
+        data:
+          lampes: "{{ cible }}"
+          pas: "{{ 25 if (casa_sens_sat | default('plus') == 'plus') == (casa_sat | default('vif') == 'vif') else -25 }}"
+
+  TeinteLampe:
+    action:
+      - variables:
+          lampes:
+            bandeau: light.chambre_bandeau
+            lampe chambre: light.chambre
+          mot: "{{ casa_lampe | default('') }}"
+          cible: >-
+            {{ [lampes[mot]] if mot in lampes else
+               (['light.chambre'] if mot in ['lumière', 'lampe', ''] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
+               | select('match', 'light[.]') | reject('search', '_led_ring$')
+               | select('has_value') | list }}
+      - condition: template
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_couleur
+        data:
+          lampes: "{{ cible }}"
+          teinte: "{{ casa_teinte | int }}"
+
+  # LE BLANC D'UNE LAMPE NOMMÉE : « lampe froide », « bandeau chaud »,
+  # « lumière plus chaude ». Même paliers que PieceBlanc, par
+  # script.lumiere_blanc avec des entity_id précis.
+  LampeBlanc:
+    action:
+      - variables:
+          lampes:
+            bandeau: light.chambre_bandeau
+            lampe chambre: light.chambre
+          cible: >-
+            {{ [lampes[casa_lampe]] if casa_lampe in lampes else
+               (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
+               | select('match', 'light[.]') | reject('search', '_led_ring$')
+               | select('has_value') | list }}
+      - condition: template
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_blanc
+        data:
+          lampes: "{{ cible }}"
+          position: "{{ {'chaud': 0, 'doux': 20, 'neutre': 40, 'clair': 60, 'frais': 80, 'froid': 100}.get(casa_blanc, 40) }}"
+
+  LampeBlancPas:
+    action:
+      - variables:
+          lampes:
+            bandeau: light.chambre_bandeau
+            lampe chambre: light.chambre
+          cible: >-
+            {{ [lampes[casa_lampe]] if casa_lampe in lampes else
+               (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
+                (area_entities(preferred_area_id | default('bedroom')) + (area_entities('kitchen') if (preferred_area_id | default('bedroom')) == 'living_room' else [])))
+               | select('match', 'light[.]') | reject('search', '_led_ring$')
+               | select('has_value') | list }}
+      - condition: template
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_blanc
+        data:
+          lampes: "{{ cible }}"
+          pas: "{{ -20 if casa_sens == 'chaud' else 20 }}"
 
   # UNE PIÈCE NOMMÉE (custom_sentences/fr/lumieres.yaml) : la pièce dite, pas
   # celle du satellite. Le mot dit devient une zone par la table ci-dessous ;
@@ -576,21 +758,12 @@ intent_script:
           cible: >-
             {{ (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if (zone) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', casa_piece.split(' ') | last) | list)) | select('match', 'light[.]') | reject('search', '_led_ring$')
                | select('has_value') | unique | list if zone else [] }}
-          teintes:
-            rouge: red
-            bleu: blue
-            vert: green
-            violet: purple
-            orange: orange
-            jaune: yellow
-            rose: pink
-            blanc: white
       - condition: template
-        value_template: "{{ cible | count > 0 and casa_couleur in teintes }}"
-      - service: light.turn_on
-        target: { entity_id: "{{ cible }}" }
+        value_template: "{{ cible | count > 0 }}"
+      - service: script.lumiere_couleur
         data:
-          color_name: "{{ teintes[casa_couleur] }}"
+          lampes: "{{ cible }}"
+          couleur: "{{ casa_couleur }}"
     speech:
       text: >-
         {%- set zone = {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece, '') -%}
