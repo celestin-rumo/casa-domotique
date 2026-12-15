@@ -1,0 +1,59 @@
+# La musique baisse pendant qu'un Voice PE écoute.
+#
+# POURQUOI. Au salon, la WiiM joue à côté du micro. « OK Nabu » est entendu
+# — le mot d'appel est reconnu dans l'appareil, qui s'en sort —, mais la
+# suite se perd : la détection de fin de phrase n'entend jamais le silence,
+# l'écoute traîne 5 à 7 secondes au lieu d'une demi-seconde, et Whisper
+# transcrit la musique avec l'ordre (« Aveu salon » pour « allume salon »,
+# « est un tout » pour « éteins tout », 15 décembre 2026, 15 h 47 et 16 h 27).
+#
+# CE QUE ÇA FAIT. Dès que le satellite passe en écoute, l'enceinte de SA pièce
+# descend au quart de son volume ; quand il a fini (retour à `idle`), elle
+# remonte où elle était. Si rien ne joue, rien ne bouge. Si l'ordre lui-même
+# a changé le volume ou arrêté la musique — une ambiance, « tout éteindre »,
+# « moins fort » —, l'enceinte n'est pas remontée : on ne remonte que si le
+# volume est encore celui qu'on avait posé.
+#
+# L'enceinte d'un satellite est celle de packages/musique.yaml : la WiiM du
+# salon pour le Voice PE du salon, celle de la chambre pour l'autre.
+#
+# Les scènes et l'app ne sont pas concernées : seules les commandes vocales
+# déclenchent l'écoute. Le Voice PE ne baisse de lui-même que ce qu'il joue
+# LUI-MÊME, pas une enceinte voisine ; c'est le trou que bouche cette
+# automatisation.
+automation:
+  - id: voix_musique_baisse
+    alias: Voix → la musique baisse pendant l'écoute
+    description: L'enceinte de la pièce du satellite descend au quart pendant qu'il écoute, puis remonte.
+    # Chaque satellite son fil : les deux pièces peuvent parler en même temps.
+    mode: parallel
+    trigger:
+      - platform: state
+        entity_id:
+          - assist_satellite.home_assistant_voice_0b083d_satellite_assist
+          - assist_satellite.home_assistant_voice_0ac124_satellite_assist
+        to: listening
+    action:
+      - variables:
+          enceinte: >-
+            {{ {'assist_satellite.home_assistant_voice_0b083d_satellite_assist': 'media_player.ma_salon'}
+               .get(trigger.entity_id, 'media_player.ma_chambre') }}
+          avant: "{{ state_attr(enceinte, 'volume_level') | float(0) }}"
+          pendant: "{{ (avant * 0.25) | round(2) }}"
+      - condition: template
+        value_template: "{{ is_state(enceinte, 'playing') and avant > 0.02 }}"
+      - service: media_player.volume_set
+        target: { entity_id: "{{ enceinte }}" }
+        data: { volume_level: "{{ pendant }}" }
+      # Jusqu'à la fin de l'échange : écoute, réflexion, réponse, puis idle.
+      # 30 s au plus, au cas où le satellite resterait coincé.
+      - wait_for_trigger:
+          - platform: state
+            entity_id: "{{ trigger.entity_id }}"
+            to: idle
+        timeout: "00:00:30"
+      - condition: template
+        value_template: "{{ (state_attr(enceinte, 'volume_level') | float(0) - pendant) | abs < 0.03 }}"
+      - service: media_player.volume_set
+        target: { entity_id: "{{ enceinte }}" }
+        data: { volume_level: "{{ avant }}" }

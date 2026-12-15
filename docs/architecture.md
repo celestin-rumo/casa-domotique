@@ -275,6 +275,21 @@ lettres — « sept heures trente » donne `heure=7`, `minutes=30`.
 `custom_sentences/` a une place imposée : directement sous `/config`. En dev,
 le compose l'y monte à part, puisque le reste du dépôt vit sous `/config/casa`.
 
+**La musique baisse pendant l'écoute** (`packages/voix.yaml`). Le Voice PE
+n'atténue que ce qu'il joue lui-même ; la WiiM du salon, à côté, couvrait
+l'ordre : la fin de phrase n'était jamais détectée (5 à 7 s d'écoute au lieu
+d'une demi-seconde) et Whisper transcrivait la musique avec les mots. Dès que
+le satellite passe en écoute, l'enceinte de sa pièce descend au quart, et
+remonte quand il revient au repos — sauf si l'ordre lui-même a touché au
+volume ou arrêté la lecture.
+
+**Les ordres de pièce repassent une seconde fois** (`script.lumieres_retenter`,
+`packages/lumieres.yaml`). ZHA envoie un ordre par ampoule, et dans la cuisine,
+six Hue à la fois, un ou deux se perdaient sans erreur : « éteins cuisine »
+en éteignait quatre. Une seconde après l'ordre, les lampes qui ne l'ont pas
+suivi le reçoivent de nouveau, deux fois au plus, sans retenir la réponse du
+satellite.
+
 ## La météo
 
 `packages/meteo.yaml` : un capteur REST sur l'API que l'app MétéoSuisse

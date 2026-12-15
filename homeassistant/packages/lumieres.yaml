@@ -84,6 +84,11 @@ script:
       mots:
         bandeau: light.chambre_bandeau
         lampe chambre: light.chambre
+        # Les deux Hue du salon, appariées le 15 décembre 2026. L'entity_id
+        # de la droite est celui que ZHA lui a donné, préfixe « salon_ »
+        # compris.
+        lampe gauche: light.lampe_salon_gauche
+        lampe droite: light.salon_lampe_salon_droite
       mot: "{{ lampe | default('') | trim }}"
       # Aucun mot, ou « les lampes » : toute la pièce. « maison » : toutes les
       # lampes, toutes pièces confondues (« tamise partout »).
@@ -293,6 +298,40 @@ script:
               data:
                 hs_color: "{{ [h | int, s | int] }}"
 
+  # RETENTER CE QUI N'A PAS SUIVI. « Éteins cuisine » n'en éteignait que
+  # quatre sur six (15 décembre 2026) : ZHA envoie un ordre par ampoule, et
+  # dans une pièce où six Hue se répondent, un ou deux se perdent sans
+  # erreur. Une seconde après l'ordre, on relit l'état de chaque lampe et on
+  # renvoie l'ordre à celles qui ne l'ont pas suivi ; deux fois au plus.
+  # Lancé par script.turn_on, donc sans retenir le satellite : il a déjà
+  # répondu quand la deuxième passe part.
+  lumieres_retenter:
+    alias: Lumières · retenter celles qui n'ont pas suivi
+    mode: parallel
+    fields:
+      lampes:
+        description: Les entity_id visés par l'ordre
+        example: "['light.chambre']"
+      etat:
+        description: on ou off, l'ordre qu'elles devaient suivre
+        example: "off"
+      niveau:
+        description: La luminosité en pourcent demandée avec « on », 0 sinon
+        example: 0
+    sequence:
+      - repeat:
+          count: 2
+          sequence:
+            - delay: { seconds: 1 }
+            - variables:
+                restent: "{{ lampes | reject('is_state', etat) | select('has_value') | list }}"
+            - if: "{{ restent | count > 0 }}"
+              then:
+                - service: "light.turn_{{ etat }}"
+                  target: { entity_id: "{{ restent }}" }
+                  data: "{{ {'brightness_pct': niveau | int} if etat == 'on' and niveau | default(0) | int > 0 else {} }}"
+                  continue_on_error: true
+
 # Aucun `speech` nulle part : l'assistant ne confirme pas ce qui se voit. La
 # règle du dépôt, posée le 22 septembre 2026, vaut ici comme pour les
 # ambiances et la musique.
@@ -397,6 +436,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           # « les lampes » : celles de la pièce du satellite. « lumière » ou
           # « lampe » au singulier : l'ampoule seule dans la chambre, la pièce
           # ailleurs (14 décembre 2026).
@@ -442,6 +483,10 @@ intent_script:
         value_template: "{{ cible | count > 0 }}"
       - service: light.turn_off
         target: { entity_id: "{{ cible }}" }
+        continue_on_error: true
+      - service: script.turn_on
+        target: { entity_id: script.lumieres_retenter }
+        data: { variables: { lampes: "{{ cible }}", etat: "off" } }
 
   LampesOn:
     action:
@@ -457,6 +502,10 @@ intent_script:
         value_template: "{{ cible | count > 0 }}"
       - service: light.turn_on
         target: { entity_id: "{{ cible }}" }
+        continue_on_error: true
+      - service: script.turn_on
+        target: { entity_id: script.lumieres_retenter }
+        data: { variables: { lampes: "{{ cible }}", etat: "on" } }
 
   # Chaque lampe reprend sa dernière luminosité et sa dernière couleur.
   AllumerTout:
@@ -514,6 +563,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           # « les lampes » : celles de la pièce du satellite ; « lumière » et
           # « lampe » : l'ampoule dans la chambre, la pièce ailleurs.
           cible: >-
@@ -526,6 +577,10 @@ intent_script:
         value_template: "{{ cible | count > 0 and casa_etat | default('') in ['allumé', 'éteint'] }}"
       - service: "light.turn_{{ 'on' if casa_etat == 'allumé' else 'off' }}"
         target: { entity_id: "{{ cible }}" }
+        continue_on_error: true
+      - service: script.turn_on
+        target: { entity_id: script.lumieres_retenter }
+        data: { variables: { lampes: "{{ cible }}", etat: "{{ 'on' if casa_etat == 'allumé' else 'off' }}" } }
 
   CouleurLampe:
     action:
@@ -533,6 +588,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           # « les lampes » : celles de la pièce du satellite ; « lumière » et
           # « lampe » : l'ampoule dans la chambre, la pièce ailleurs. C'est ce
           # qui fait que « mets lumière rose » dit dans la chambre ne touche
@@ -563,6 +620,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           mot: "{{ casa_lampe | default('') }}"
           cible: >-
             {{ [lampes[mot]] if mot in lampes else
@@ -585,6 +644,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           mot: "{{ casa_lampe | default('') }}"
           cible: >-
             {{ [lampes[mot]] if mot in lampes else
@@ -605,6 +666,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           mot: "{{ casa_lampe | default('') }}"
           cible: >-
             {{ [lampes[mot]] if mot in lampes else
@@ -628,6 +691,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
                (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
@@ -647,6 +712,8 @@ intent_script:
           lampes:
             bandeau: light.chambre_bandeau
             lampe chambre: light.chambre
+            lampe gauche: light.lampe_salon_gauche
+            lampe droite: light.salon_lampe_salon_droite
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
                (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
@@ -694,6 +761,11 @@ intent_script:
         value_template: "{{ cible | count > 0 }}"
       - service: light.turn_off
         target: { entity_id: "{{ cible }}" }
+        continue_on_error: true
+      # Une seconde passe sur ce qui n'a pas suivi (script.lumieres_retenter).
+      - service: script.turn_on
+        target: { entity_id: script.lumieres_retenter }
+        data: { variables: { lampes: "{{ cible }}", etat: "off" } }
     speech:
       text: >-
         {%- set t = {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'} -%}
@@ -735,9 +807,14 @@ intent_script:
             target: { entity_id: "{{ cible }}" }
             data:
               brightness_pct: "{{ niveau }}"
+            continue_on_error: true
         else:
           - service: light.turn_on
             target: { entity_id: "{{ cible }}" }
+            continue_on_error: true
+      - service: script.turn_on
+        target: { entity_id: script.lumieres_retenter }
+        data: { variables: { lampes: "{{ cible }}", etat: "on", niveau: "{{ niveau }}" } }
     speech:
       text: >-
         {%- set t = {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'} -%}

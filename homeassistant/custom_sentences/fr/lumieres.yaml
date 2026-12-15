@@ -456,6 +456,12 @@ lists:
       # « État lamp chambre » : « éteins lampe chambre » au micro.
       - in: "(lampe chambre|lampe de la chambre|lampe de chevet|lamp chambre)"
         out: "lampe chambre"
+      # Les deux Hue du salon (15 décembre 2026) : « lampe gauche », « la
+      # lampe de droite », « lampe salon gauche », ou le côté seul.
+      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] gauche)"
+        out: "lampe gauche"
+      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] droite)"
+        out: "lampe droite"
 
   # casa_piece sans la chambre, pour « lampe » au singulier.
   casa_piece_lampe:
@@ -508,6 +514,12 @@ lists:
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre|lamp chambre)"
         out: "lampe chambre"
+      # Les deux Hue du salon : « lampe gauche rouge », « lampe de droite
+      # à 50 », « gauche en bleu ».
+      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] gauche)"
+        out: "lampe gauche"
+      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] droite)"
+        out: "lampe droite"
       # « Lumière » et « lampe » au singulier : dans la chambre, l'ampoule
       # seule — le bandeau a son mot à lui — ; ailleurs, les lampes de la
       # pièce (packages/lumieres.yaml). Demandé le 14 décembre 2026 :
@@ -644,6 +656,8 @@ expansion_rules:
   mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
   # « Latin musique », « Et en musique » : « éteins musique » au micro.
   eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|coupe|couper)"
-  allume: "(allume|allumer|allu|allumé)"
+  # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
+  # décembre 2026).
+  allume: "(allume|allumer|allu|allumé|aveu)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro.
   tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise)"
