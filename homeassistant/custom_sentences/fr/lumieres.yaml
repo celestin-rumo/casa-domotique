@@ -636,7 +636,7 @@ expansion_rules:
   # verbe ouvre un ordre court.
   mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
   # « Latin musique », « Et en musique » : « éteins musique » au micro.
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|latin|et en|coupe|couper)"
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|latin|et en|et ta|coupe|couper)"
   allume: "(allume|allumer|allu|allumé)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro.
   tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise)"
