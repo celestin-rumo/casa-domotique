@@ -185,7 +185,7 @@ intents:
       # 2026 : dans la chambre, « lumière » est l'ampoule, « bandeau » le
       # flux gradient.
       - sentences:
-          - "<eteins> [la] (lampe|lamp|lumière)"
+          - "<eteins> [la] (lampe|lamp|l'ampe|l’ampe|lumière)"
         slots:
           casa_seule: "oui"
 
@@ -194,7 +194,7 @@ intents:
       - sentences:
           - "<allume> (les lampes|les lumières|lumières|lampes)"
       - sentences:
-          - "<allume> [la] (lampe|lamp|lumière)"
+          - "<allume> [la] (lampe|lamp|l'ampe|l’ampe|lumière)"
         slots:
           casa_seule: "oui"
 
@@ -516,7 +516,9 @@ lists:
       # « éteins les lumières » (LampesOff) reste la pièce aussi.
       - in: "(lumière|la lumière|lumières|les lumières)"
         out: "lumière"
-      - in: "(lampe|la lampe|lamp)"
+      # « l'ampe », « l’ampe » (apostrophe typographique comprise) : le
+      # micro coupe le mot au mauvais endroit.
+      - in: "(lampe|la lampe|lamp|l'ampe|l’ampe)"
         out: "lampe"
       # Les lampes de la pièce du satellite, pour « mets les lampes en
       # rouge ».
@@ -636,7 +638,7 @@ expansion_rules:
   # verbe ouvre un ordre court.
   mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
   # « Latin musique », « Et en musique » : « éteins musique » au micro.
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|latin|et en|et ta|coupe|couper)"
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|coupe|couper)"
   allume: "(allume|allumer|allu|allumé)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro.
   tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise)"
