@@ -185,7 +185,7 @@ intents:
       # 2026 : dans la chambre, « lumière » est l'ampoule, « bandeau » le
       # flux gradient.
       - sentences:
-          - "<eteins> [la] (lampe|lumière)"
+          - "<eteins> [la] (lampe|lamp|lumière)"
         slots:
           casa_seule: "oui"
 
@@ -194,7 +194,7 @@ intents:
       - sentences:
           - "<allume> (les lampes|les lumières|lumières|lampes)"
       - sentences:
-          - "<allume> [la] (lampe|lumière)"
+          - "<allume> [la] (lampe|lamp|lumière)"
         slots:
           casa_seule: "oui"
 
