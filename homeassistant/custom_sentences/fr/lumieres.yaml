@@ -150,7 +150,8 @@ intents:
   LuminositeLampe:
     data:
       - sentences:
-          - "<mets> [le|la|l'] {casa_lampe} à <casa_luminosite>"
+          # « à » facultatif : « Mais, Bordeaux, dix pourcent » (15 décembre).
+          - "<mets> [le|la|l'] {casa_lampe} [à] <casa_luminosite>"
           # « bandeau cent », « lampes à cinquante pourcent ».
           - "[le|la|l'] {casa_lampe} [à] <casa_luminosite>"
       # « Bandeau à fond » : cent, sans le dire. La valeur est fixée ici, et
@@ -195,6 +196,9 @@ intents:
           - "<allume> (les lampes|les lumières|lumières|lampes)"
       - sentences:
           - "<allume> [la] (lampe|lamp|l'ampe|l’ampe|lumière)"
+          # « Alup », « Allu, Blanc » : « allume lampe » avalé d'un trait au
+          # micro (15 décembre 2026). Rien d'autre ne commence ainsi.
+          - "(alup|allu blanc|allume blanc)"
         slots:
           casa_seule: "oui"
 
@@ -449,7 +453,8 @@ lists:
       # « bandeau » dit seul (14 décembre 2026).
       - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
-      - in: "(lampe chambre|lampe de la chambre|lampe de chevet)"
+      # « État lamp chambre » : « éteins lampe chambre » au micro.
+      - in: "(lampe chambre|lampe de la chambre|lampe de chevet|lamp chambre)"
         out: "lampe chambre"
 
   # casa_piece sans la chambre, pour « lampe » au singulier.
@@ -501,7 +506,7 @@ lists:
     values:
       - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
-      - in: "(lampe chambre|lampe de la chambre)"
+      - in: "(lampe chambre|lampe de la chambre|lamp chambre)"
         out: "lampe chambre"
       # « Lumière » et « lampe » au singulier : dans la chambre, l'ampoule
       # seule — le bandeau a son mot à lui — ; ailleurs, les lampes de la

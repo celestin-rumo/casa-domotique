@@ -35,8 +35,10 @@ intents:
   ArreterMusique:
     data:
       - sentences:
-          - "<eteins> [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
-          - "(stop|stoppe|stopper) [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          # « music » : le micro passe parfois à l'anglais (« Stop Music »,
+          # 15 décembre 2026).
+          - "<eteins> [la] (musique|music) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(stop|stoppe|stopper) [la] (musique|music) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(arrête|arrêter|arrete) [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "<eteins> le son [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "plus de musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
