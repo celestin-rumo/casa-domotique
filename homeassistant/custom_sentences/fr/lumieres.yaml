@@ -94,13 +94,13 @@ intents:
   Tamise:
     data:
       - sentences:
-          - "(tamise|tamiser) [la pièce]"
+          - "<tamise> [la pièce]"
           - "(mets|mettre) en (veilleuse|tamisé)"
-          - "(tamise|tamiser) {casa_lampe}"
+          - "<tamise> {casa_lampe}"
           - "{casa_lampe} (tamisé|tamisée|tamisés|tamisées)"
           # Dans une pièce nommée, ou partout : « tamise le salon »,
           # « tamise les lampes de la douche », « salon tamisé ».
-          - "(tamise|tamiser) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
+          - "<tamise> [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
           - "{casa_piece} (tamisé|tamisée|tamisés|tamisées)"
           # « Baisse beaucoup la luminosité [de la cuisine] » : le grand pas,
           # c'est tamiser.
@@ -113,12 +113,12 @@ intents:
   TamiseBeaucoup:
     data:
       - sentences:
-          - "(tamise|tamiser) (beaucoup|à fond|au maximum)"
+          - "<tamise> (beaucoup|à fond|au maximum)"
           - "(mets|mettre) [tout] au minimum"
-          - "(tamise|tamiser) {casa_lampe} (beaucoup|à fond)"
+          - "<tamise> {casa_lampe} (beaucoup|à fond)"
           - "{casa_lampe} [au] minimum"
-          - "(tamise|tamiser) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece} (beaucoup|à fond|au maximum)"
-          - "(tamise|tamiser) (beaucoup|à fond) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
+          - "<tamise> [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece} (beaucoup|à fond|au maximum)"
+          - "<tamise> (beaucoup|à fond) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
   # L'inverse de tamiser, demandé le 30 novembre 2026 : le même grand pas,
   # vers le haut. « Éclaire plus » reste le petit pas de LuminositePlus.
@@ -516,7 +516,7 @@ lists:
       # « éteins les lumières » (LampesOff) reste la pièce aussi.
       - in: "(lumière|la lumière|lumières|les lumières)"
         out: "lumière"
-      - in: "(lampe|la lampe)"
+      - in: "(lampe|la lampe|lamp)"
         out: "lampe"
       # Les lampes de la pièce du satellite, pour « mets les lampes en
       # rouge ».
@@ -638,3 +638,5 @@ expansion_rules:
   # « Latin musique », « Et en musique » : « éteins musique » au micro.
   eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|latin|et en|coupe|couper)"
   allume: "(allume|allumer|allu|allumé)"
+  # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro.
+  tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise)"

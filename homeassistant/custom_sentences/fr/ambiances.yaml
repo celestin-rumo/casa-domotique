@@ -86,7 +86,10 @@ lists:
       # maison d'un coup, et elle mérite toutes ses tournures.
       - in: "tout éteindre"
         out: "tout éteindre"
-      - in: "(éteins|éteindre) tout"
+      # « Est un tout », « Éteint tout » : ce que Whisper écrit pour
+      # « éteins tout » (15 décembre 2026) ; même liste que la règle
+      # <eteins> de lumieres.yaml.
+      - in: "(éteins|éteint|éteindre|est un|était un|étain|étend|latin|et en) tout"
         out: "tout éteindre"
       - in: "(arrête|arrete|arrêter|arreter|stop|stoppe|coupe|couper) tout"
         out: "tout éteindre"
