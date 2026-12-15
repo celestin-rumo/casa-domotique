@@ -334,6 +334,10 @@ intents:
           - "<eteins> [les lampes|les lumières] {casa_piece} [et] {casa_piece:casa_piece_2} et {casa_piece:casa_piece_3}"
           - "<eteins> [les lampes|les lumières] (la|le) {casa_piece} [et] (la|le) {casa_piece:casa_piece_2} et (la|le) {casa_piece:casa_piece_3}"
       - sentences:
+          # La pièce seule : « éteins salon », « éteins la cuisine ». L'ordre
+          # intégré le comprend aussi, mais ne sait pas que le salon
+          # commande la cuisine (15 décembre 2026).
+          - "<eteins> [la|le|les] {casa_piece}"
           - "<eteins> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} {casa_etat_off}"
           # « Lampe » au singulier, comme on le dit : « éteins lampe salon ».
@@ -350,6 +354,10 @@ intents:
           - "<allume> [les lampes|les lumières] {casa_piece} [et] {casa_piece:casa_piece_2} et {casa_piece:casa_piece_3}"
           - "<allume> [les lampes|les lumières] (la|le) {casa_piece} [et] (la|le) {casa_piece:casa_piece_2} et (la|le) {casa_piece:casa_piece_3}"
       - sentences:
+          # « Allume salon » : la pièce seule, donc la cuisine aussi quand
+          # c'est le salon — l'ordre intégré, lui, ne trouve aucune lampe
+          # au salon et s'arrête là (15 décembre 2026).
+          - "<allume> [la|le|les] {casa_piece}"
           - "<allume> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} (allumées|allumé|on)"
           - "<allume> [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
