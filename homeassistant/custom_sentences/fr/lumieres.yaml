@@ -664,8 +664,9 @@ expansion_rules:
   # verbe ouvre un ordre court.
   mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
   # « Latin musique », « Et en musique », « est ta musique » (salon, 16
-  # décembre 2026, 17 h 41) : « éteins musique » au micro.
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|est ta|est à|coupe|couper)"
+  # décembre 2026, 17 h 41) : « éteins musique » au micro. « Il est en
+  # cuisine », « L’éteint lampe » : le même soir, de loin.
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|est ta|est à|il est en|l'éteint|l’éteint|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume

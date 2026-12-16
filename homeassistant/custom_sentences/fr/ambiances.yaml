@@ -24,6 +24,18 @@ intents:
       - sentences:
           - "{casa_ambiance}"
           - "{casa_ambiance} (dans|à) [la] chambre"
+      # « Éteins tout » = toute la maison, lampes ET musique (script.mood_off).
+      # Par la règle <eteins> de lumieres.yaml, pour que chaque graphie que
+      # Kroko invente pour « éteins » (« est ta », « il est en »…) vaille ici
+      # aussi, sans recopier la liste (16 décembre 2026).
+      - sentences:
+          - "<eteins> tout [l'appartement|l'appart|la maison]"
+          # Pas « la maison » seule : c'est PieceEteindre (lumieres.yaml), les
+          # lampes de partout sans la musique.
+          - "<eteins> (toutes les (lampes|lumières)|l'appartement|l'appart) [et la musique]"
+          - "<eteins> tout (et la musique|lampes et musique|les lampes et la musique)"
+        slots:
+          casa_ambiance: "tout éteindre"
 
   # Les ambiances d'UNE pièce : ses scènes, trouvées par un mot de leur nom
   # (packages/ambiances.yaml). La pièce est facultative : sans elle, c'est
