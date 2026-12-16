@@ -668,8 +668,9 @@ expansion_rules:
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
-  # cuisine ». « Allule musique » : le 16 au matin.
-  allume: "(allume|allumer|allu|allumé|aveu|alllume|allule)"
+  # cuisine ». « Allule musique » : le 16 au matin. « Allez cuisine » :
+  # « allume cuisine » au salon, le 16 à 15 h 55.
+  allume: "(allume|allumer|allu|allumé|aveu|alllume|allule|allez)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.
