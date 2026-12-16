@@ -54,6 +54,12 @@ intents:
           - "continue la musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "[la] musique (on|play|encore) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(lance|lancer|joue|play) [la] musique [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          # « Allume musique », « mets la musique » : le pendant d'« éteins
+          # musique », qui manquait (chambre, 16 décembre 2026 — « Allule
+          # musique » au micro). Sans ces tournures, « allume musique »
+          # partait en lampe nommée « musique », et « mets la musique » dans
+          # l'ordre intégré, qui ne fait rien sur une enceinte arrêtée.
+          - "(<allume>|<mets>) [la] (musique|music) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
 
   MusiqueSuivante:
     data:
