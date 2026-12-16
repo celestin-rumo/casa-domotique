@@ -450,11 +450,14 @@ lists:
   casa_lampe_nom:
     values:
       # « Bordeaux », « bambou », « bandeaux » : ce que le micro écrit pour
-      # « bandeau » dit seul (14 décembre 2026).
-      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient|flux gradi|gradi)"
+      # « bandeau » dit seul (14 décembre 2026) ; « Bando » le 16.
+      - in: "(bandeau|bandeaux|bordeaux|bambou|bando|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
-      # « État lamp chambre » : « éteins lampe chambre » au micro.
-      - in: "(lampe chambre|lampe de la chambre|lampe de chevet|lamp chambre)"
+      # « État lamp chambre » : « éteins lampe chambre » au micro. « Alllume
+      # blanc, chambre » : « allume lampe chambre » (15 décembre 2026) —
+      # « blanc » est ce que le micro fait de « lampe » avalé après le verbe,
+      # comme « Allu, Blanc » (LampesOn).
+      - in: "(lampe chambre|lampe de la chambre|lampe de chevet|lamp chambre|blanc chambre)"
         out: "lampe chambre"
       # Les deux Hue du salon (15 décembre 2026) : « lampe gauche », « la
       # lampe de droite », « lampe salon gauche », ou le côté seul.
@@ -510,7 +513,7 @@ lists:
 
   casa_lampe:
     values:
-      - in: "(bandeau|bandeaux|bordeaux|bambou|flux gradient|gradient|flux gradi|gradi)"
+      - in: "(bandeau|bandeaux|bordeaux|bambou|bando|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre|lamp chambre)"
         out: "lampe chambre"
@@ -657,7 +660,10 @@ expansion_rules:
   # « Latin musique », « Et en musique » : « éteins musique » au micro.
   eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
-  # décembre 2026).
-  allume: "(allume|allumer|allu|allumé|aveu)"
-  # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro.
-  tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise)"
+  # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
+  # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
+  # cuisine ».
+  allume: "(allume|allumer|allu|allumé|aveu|alllume)"
+  # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
+  # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
+  tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise)"

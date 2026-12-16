@@ -36,9 +36,13 @@ intents:
           - "(réveille-moi|réveille moi|réveil-moi) [(à|pour)] {reveil_heure} [heure|heures] [{reveil_minutes}]"
           - "(réveille-moi|réveille moi|réveil-moi) [(à|pour)] {reveil_heure}[ ]h[ ][{reveil_minutes}]"
           # Sans verbe : « réveil sept heures trente », « réveil 7h30 ».
-          - "(réveil|reveil) [demain] [à|pour] {reveil_heure} [heure|heures] [{reveil_minutes}]"
-          - "(réveil|reveil) [demain] [à|pour] {reveil_heure}(heure|heures) [{reveil_minutes}]"
-          - "(réveil|reveil) [demain] [à|pour] {reveil_heure}[ ]h[ ][{reveil_minutes}]"
+          # « Le » devant est accepté : « Le réveil à six heures quarante-
+          # cinq » (15 décembre 2026, 23 h 44) ne correspondait à rien, et
+          # partait en luminosité de lampe sans cible — « réveil » pris pour
+          # une lampe, l'heure pour un pourcentage.
+          - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure} [heure|heures] [{reveil_minutes}]"
+          - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure}(heure|heures) [{reveil_minutes}]"
+          - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure}[ ]h[ ][{reveil_minutes}]"
   ActiverReveil:
     data:
       - sentences:
