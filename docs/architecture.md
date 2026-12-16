@@ -283,6 +283,16 @@ le satellite passe en écoute, l'enceinte de sa pièce descend au quart, et
 remonte quand il revient au repos — sauf si l'ordre lui-même a touché au
 volume ou arrêté la lecture.
 
+**Une pièce nommée est elle seule** (`packages/lumieres.yaml`). La cuisine
+est ouverte sur le salon, et le Voice PE du salon la commande avec lui — mais
+seulement quand la pièce n'est pas dite : « éteins les lampes » ou « tamise »
+au salon emportent la cuisine, « allume salon » n'allume que le salon et
+« éteins cuisine » que la cuisine (règle du 16 décembre 2026). Les scripts
+appelés des deux façons reçoivent un champ `cuisine` qui tranche. Et la
+recherche d'une pièce par son mot dans les entity_id écarte les groupes de
+lampes : le groupe « Salon et Cuisine » du Pi contient « salon », et par lui
+« allume salon » allumait la cuisine.
+
 **Les ordres de pièce repassent une seconde fois** (`script.lumieres_retenter`,
 `packages/lumieres.yaml`). ZHA envoie un ordre par ampoule, et dans la cuisine,
 six Hue à la fois, un ou deux se perdaient sans erreur : « éteins cuisine »

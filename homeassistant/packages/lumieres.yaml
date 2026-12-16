@@ -27,14 +27,20 @@
 # mais qui n'éclaire rien ; `has_value` écarte les lampes injoignables et les
 # entités désactivées, qu'aucun ordre ne saurait faire bouger.
 #
-# LE SALON COUVRE LA CUISINE, ouverte sur lui (27 novembre 2026) : ses
-# lampes sont rangées dans la zone Cuisine, et le Voice PE du salon doit
-# pourtant les commander. Chaque `area_entities(x)` des lampes s'écrit donc
+# LE SALON COUVRE LA CUISINE, ouverte sur lui (27 novembre 2026), MAIS
+# SEULEMENT QUAND LA PIÈCE N'EST PAS DITE. Les lampes de la cuisine sont
+# rangées dans la zone Cuisine ; « éteins les lampes » ou « tamise » dits au
+# Voice PE du salon les emportent, parce que c'est le satellite qui donne la
+# pièce. Dès qu'une pièce est nommée — « allume salon », « éteins cuisine »,
+# « tamise le salon » —, c'est elle seule (demande de Celestin, 16 décembre
+# 2026 : « allume salon » allumait aussi la cuisine). Les ordres sans pièce
+# s'écrivent donc
 #
 #     (area_entities(x) + (area_entities('kitchen') if (x) == 'living_room' else []))
 #
-# — « éteins lampe » au salon, « tamise le salon » touchent la cuisine ;
-# « cuisine » dit seul ne touche que la cuisine.
+# et ceux qui ont une pièce nommée, `area_entities(x)` tout court ; les
+# scripts lumiere_pas et lumiere_blanc, appelés des deux façons, reçoivent
+# un champ `cuisine` qui tranche.
 #
 # Restent nommées en toutes lettres les lampes qu'on appelle par leur nom :
 # « bandeau » et « lampe chambre ». Elles sont dans la chambre, et le restent
@@ -67,6 +73,9 @@ script:
       piece:
         description: La zone dont les lampes bougent quand aucune n'est nommée
         example: bedroom
+      cuisine:
+        description: "Ajouter la cuisine au salon (vrai par défaut) ; faux quand la pièce a été nommée"
+        example: false
       plancher:
         description: La luminosité sous laquelle on ne descend jamais
         example: 7
@@ -99,7 +108,7 @@ script:
       candidates: >-
         {{ [mots[mot]] if mot in mots else
            (['light.chambre'] if mot in ['lumière', 'lampe'] and zone == 'bedroom' else
-            (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if (zone) == 'living_room' else []))))
+            (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if zone == 'living_room' and cuisine | default(true) else []))))
            | select('match', 'light[.]')
            | reject('search', '_led_ring$') | select('has_value') | list }}
       allumees: >-
@@ -182,6 +191,9 @@ script:
       pas:
         description: "Un palier relatif : -20 plus chaud, 20 plus froid"
         example: -20
+      cuisine:
+        description: "Ajouter la cuisine au salon (vrai par défaut) ; faux quand la pièce a été nommée"
+        example: false
       lampes:
         description: "Des entity_id précis, à la place de la zone (« lampe froide »)"
         example: "['light.chambre']"
@@ -192,7 +204,7 @@ script:
       toutes: >-
         {{ (fixes if fixes | count > 0 else
             (states.light | map(attribute='entity_id') | list if z == 'maison'
-             else (area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + ((states.light | map(attribute='entity_id') | select('search', m) | list) if m else [])))
+             else (area_entities(z) + (area_entities('kitchen') if z == 'living_room' and cuisine | default(true) else [])) + ((states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', m) | list) if m else [])))
            | select('match', 'light[.]') | reject('search', '_led_ring$')
            | select('has_value') | unique | list }}
       # Celles qui savent faire du blanc ; pour un pas, allumées seulement.
@@ -354,6 +366,9 @@ intent_script:
           variables:
             pas: 15
             lampe: "{{ casa_lampe | default('') }}"
+            # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
+            # salon que quand c'est le satellite qui donne la pièce.
+            cuisine: "{{ casa_piece is not defined }}"
             piece: >-
               {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
@@ -365,6 +380,9 @@ intent_script:
           variables:
             pas: -15
             lampe: "{{ casa_lampe | default('') }}"
+            # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
+            # salon que quand c'est le satellite qui donne la pièce.
+            cuisine: "{{ casa_piece is not defined }}"
             piece: >-
               {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
@@ -383,6 +401,9 @@ intent_script:
           variables:
             pas: -30
             lampe: "{{ casa_lampe | default('') }}"
+            # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
+            # salon que quand c'est le satellite qui donne la pièce.
+            cuisine: "{{ casa_piece is not defined }}"
             piece: >-
               {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
@@ -396,6 +417,9 @@ intent_script:
           variables:
             cible: 7
             lampe: "{{ casa_lampe | default('') }}"
+            # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
+            # salon que quand c'est le satellite qui donne la pièce.
+            cuisine: "{{ casa_piece is not defined }}"
             piece: >-
               {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
@@ -409,6 +433,9 @@ intent_script:
           variables:
             pas: 30
             lampe: "{{ casa_lampe | default('') }}"
+            # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
+            # salon que quand c'est le satellite qui donne la pièce.
+            cuisine: "{{ casa_piece is not defined }}"
             piece: >-
               {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
@@ -420,6 +447,9 @@ intent_script:
           variables:
             cible: 100
             lampe: "{{ casa_lampe | default('') }}"
+            # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
+            # salon que quand c'est le satellite qui donne la pièce.
+            cuisine: "{{ casa_piece is not defined }}"
             piece: >-
               {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
 
@@ -739,6 +769,10 @@ intent_script:
   # dans leur nom : les six « led cuisine » sont rangées au salon (novembre
   # 2026), et « éteins lampe cuisine » doit pourtant les éteindre. Le mot est
   # le dernier de la pièce : « bain » pour la salle de bain.
+  # Sans les GROUPES de lampes (ceux qui ont un attribut entity_id) : le
+  # groupe « Salon et Cuisine » du Pi contient le mot « salon », et « allume
+  # salon » allumait la cuisine par lui (16 décembre 2026). Les lampes
+  # elles-mêmes suffisent, le groupe n'ajoute rien.
   # Une, deux ou trois pièces d'un coup : « éteins couloir et cuisine »
   # (casa_piece, casa_piece_2, casa_piece_3), éteintes par un seul ordre,
   # donc ensemble. Une pièce sans lampe le dit, sans empêcher les autres.
@@ -753,7 +787,7 @@ intent_script:
               {%- if z == 'maison' -%}
                 {%- set ns.l = ns.l + (states.light | map(attribute='entity_id') | list) -%}
               {%- elif z -%}
-                {%- set ns.l = ns.l + (area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', p.split(' ') | last) | list) -%}
+                {%- set ns.l = ns.l + area_entities(z) + (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', p.split(' ') | last) | list) -%}
               {%- endif -%}
             {%- endfor -%}
             {{ ns.l | select('match', 'light[.]') | reject('search', '_led_ring$') | select('has_value') | unique | list }}
@@ -772,7 +806,7 @@ intent_script:
         {%- set ns = namespace(m=[]) -%}
         {%- for p in [casa_piece, casa_piece_2 | default(''), casa_piece_3 | default('')] if p -%}
           {%- set z = t.get(p, '') -%}
-          {%- set l = (states.light | map(attribute='entity_id') | list) if z == 'maison' else ((area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', p.split(' ') | last) | list)) if z else [] -%}
+          {%- set l = (states.light | map(attribute='entity_id') | list) if z == 'maison' else (area_entities(z) + (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', p.split(' ') | last) | list)) if z else [] -%}
           {%- if l | select('match', 'light[.]') | reject('search', '_led_ring$') | select('has_value') | list | count == 0 -%}
             {%- set ns.m = ns.m + ['Pas de lampe ' ~ ('au ' ~ p if p in ['salon', 'bureau', 'couloir'] else 'dans la ' ~ p) ~ '.'] -%}
           {%- endif -%}
@@ -792,7 +826,7 @@ intent_script:
               {%- if z == 'maison' -%}
                 {%- set ns.l = ns.l + (states.light | map(attribute='entity_id') | list) -%}
               {%- elif z -%}
-                {%- set ns.l = ns.l + (area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', p.split(' ') | last) | list) -%}
+                {%- set ns.l = ns.l + area_entities(z) + (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', p.split(' ') | last) | list) -%}
               {%- endif -%}
             {%- endfor -%}
             {{ ns.l | select('match', 'light[.]') | reject('search', '_led_ring$') | select('has_value') | unique | list }}
@@ -821,7 +855,7 @@ intent_script:
         {%- set ns = namespace(m=[]) -%}
         {%- for p in [casa_piece, casa_piece_2 | default(''), casa_piece_3 | default('')] if p -%}
           {%- set z = t.get(p, '') -%}
-          {%- set l = (states.light | map(attribute='entity_id') | list) if z == 'maison' else ((area_entities(z) + (area_entities('kitchen') if (z) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', p.split(' ') | last) | list)) if z else [] -%}
+          {%- set l = (states.light | map(attribute='entity_id') | list) if z == 'maison' else (area_entities(z) + (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', p.split(' ') | last) | list)) if z else [] -%}
           {%- if l | select('match', 'light[.]') | reject('search', '_led_ring$') | select('has_value') | list | count == 0 -%}
             {%- set ns.m = ns.m + ['Pas de lampe ' ~ ('au ' ~ p if p in ['salon', 'bureau', 'couloir'] else 'dans la ' ~ p) ~ '.'] -%}
           {%- endif -%}
@@ -833,7 +867,7 @@ intent_script:
       - variables:
           zone: "{{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece, '') }}"
           cible: >-
-            {{ (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if (zone) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', casa_piece.split(' ') | last) | list)) | select('match', 'light[.]') | reject('search', '_led_ring$')
+            {{ (states.light | map(attribute='entity_id') | list if zone == 'maison' else area_entities(zone) + (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', casa_piece.split(' ') | last) | list)) | select('match', 'light[.]') | reject('search', '_led_ring$')
                | select('has_value') | unique | list if zone else [] }}
       - condition: template
         value_template: "{{ cible | count > 0 }}"
@@ -844,7 +878,7 @@ intent_script:
     speech:
       text: >-
         {%- set zone = {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece, '') -%}
-        {%- if not zone or (states.light | map(attribute='entity_id') | list if zone == 'maison' else (area_entities(zone) + (area_entities('kitchen') if (zone) == 'living_room' else [])) + (states.light | map(attribute='entity_id') | select('search', casa_piece.split(' ') | last) | list)) | select('match', 'light[.]') | reject('search', '_led_ring$') | select('has_value') | unique | list | count == 0 -%}
+        {%- if not zone or (states.light | map(attribute='entity_id') | list if zone == 'maison' else area_entities(zone) + (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | select('search', casa_piece.split(' ') | last) | list)) | select('match', 'light[.]') | reject('search', '_led_ring$') | select('has_value') | unique | list | count == 0 -%}
           Pas de lampe {{ 'au ' ~ casa_piece if casa_piece in ['salon', 'bureau', 'couloir'] else 'dans la ' ~ casa_piece }}.
         {%- endif -%}
 
@@ -862,6 +896,7 @@ intent_script:
           zone: >-
             {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
           mot: "{{ (casa_piece | default('')).split(' ') | last if casa_piece is defined else '' }}"
+          cuisine: "{{ casa_piece is not defined }}"
           position: "{{ {'chaud': 0, 'doux': 20, 'neutre': 40, 'clair': 60, 'frais': 80, 'froid': 100}.get(casa_blanc, 40) }}"
 
   # « Plus chaud », « lampes cuisine plus froides », « réchauffe le salon » :
@@ -874,4 +909,5 @@ intent_script:
           zone: >-
             {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
           mot: "{{ (casa_piece | default('')).split(' ') | last if casa_piece is defined else '' }}"
+          cuisine: "{{ casa_piece is not defined }}"
           pas: "{{ -20 if casa_sens == 'chaud' else 20 }}"

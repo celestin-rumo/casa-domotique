@@ -376,6 +376,9 @@ intents:
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           # La couleur avant la pièce : « lampe rose chambre ».
           - "[(mets|mettre|passe|passer|allume|allumer)] [les|la] (lampe|lampes|lumière|lumières) [en] {casa_couleur} [(dans|à|de|du|de la|dans la|dans le)] [la|le] {casa_piece}"
+          # La pièce seule, puis la couleur : « couloir rose », « salon en
+          # bleu » (16 décembre 2026, « Couloir rose » ne correspondait à rien).
+          - "[(<mets>|<allume>)] [la|le] {casa_piece} [en] {casa_couleur}"
 
   # « Lampe cuisine chaude », « lumières salon froides », « lampes chaudes »
   # (la pièce du satellite) : toutes au même blanc, packages/lumieres.yaml.
@@ -425,7 +428,8 @@ lists:
   # depuis le 17 novembre 2026 ; « bain » reste la salle de bain.
   casa_piece:
     values:
-      - in: "cuisine"
+      # « Est un cuisinier » : « éteins cuisine » au salon (16 décembre 2026).
+      - in: "(cuisine|cuisinier)"
         out: "cuisine"
       - in: "salon"
         out: "salon"
@@ -437,7 +441,9 @@ lists:
         out: "douche"
       - in: "bureau"
         out: "bureau"
-      - in: "couloir"
+      # « Vouloir rose », « beaucoup couleur » : « couloir » au micro du
+      # salon (16 décembre 2026).
+      - in: "(couloir|vouloir|couleur)"
         out: "couloir"
       # Toutes les pièces d'un coup : « éteins les lampes partout »,
       # « tamise toute la maison ». Pas une zone, packages/lumieres.yaml
@@ -666,4 +672,5 @@ expansion_rules:
   allume: "(allume|allumer|allu|allumé|aveu|alllume|allule)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
-  tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise)"
+  # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.
+  tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise|t'as mise|t’as mise)"
