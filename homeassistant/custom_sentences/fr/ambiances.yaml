@@ -91,7 +91,9 @@ lists:
         out: "câlin"
       - in: "(donne-moi|donne moi|donne-lui|donne lui|donne nous|donne-nous) envie de faire (du sexe|l'amour)"
         out: "câlin"
-      - in: "on se fait un câlin"
+      # « On se fait des câlins » (16 décembre 2026), au singulier comme au
+      # pluriel, avec ou sans accent.
+      - in: "on se fait (un câlin|un calin|des câlins|des calins|un câla|des câlas)"
         out: "câlin"
       # « Tout éteindre » coupe les lumières ET la musique : script.mood_off
       # fait un light.turn_off et un media_stop sur `all`, pas seulement sur
