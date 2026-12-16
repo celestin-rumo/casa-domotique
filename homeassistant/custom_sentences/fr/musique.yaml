@@ -64,11 +64,16 @@ intents:
   MusiqueSuivante:
     data:
       - sentences:
-          - "(chanson|morceau|titre) suivant[e] [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(chanson|morceau|titre|musique) suivant[e] [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(passe|passer) (au suivant|à la suivante) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
-          - "(passe|change) de (chanson|morceau|titre) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          # « Change de musique », « change la musique » (16 décembre 2026).
+          - "(passe|change|changer|changez) (de|la|le) (chanson|morceau|titre|musique|music) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "suivant[e] [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(chanson|morceau|titre) d'après [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          # « Prochaine chanson », « mets la prochaine », « la prochaine »
+          # (16 décembre 2026).
+          - "[(<mets>|passe|lance)] [la|le] (prochaine|prochain) [(chanson|morceau|titre|musique|music)] [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(skip|zappe|zap|suivante|next) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
 
   # « Qu'est-ce qui joue ? » : le titre et l'artiste, packages/musique.yaml.
   QuiJoue:
