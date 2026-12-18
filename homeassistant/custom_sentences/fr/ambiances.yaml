@@ -17,7 +17,8 @@ intents:
           # sont celles de la chambre, d'où qu'on les lance (novembre 2026).
           # <mets> (lumieres.yaml) : « Mes détente » est ce que Kroko écrit
           # pour « mets détente » (15 décembre 2026).
-          - "(<mets>|lance|passe en|active) [le mode|l'ambiance|mode|ambiance] {casa_ambiance} [(dans|à|de) [la] chambre]"
+          # <allume> : « allume câlin » (18 décembre 2026).
+          - "(<mets>|<allume>|lance|passe en|active) [le mode|l'ambiance|mode|ambiance] {casa_ambiance} [(dans|à|de) [la] chambre]"
           - "[le ]mode {casa_ambiance} [(dans|à|de) [la] chambre]"
           - "ambiance {casa_ambiance} [(dans|à|de) [la] chambre]"
       # Les tournures qui sont une ambiance à elles seules.
