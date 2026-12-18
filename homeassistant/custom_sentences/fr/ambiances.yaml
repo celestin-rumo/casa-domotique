@@ -99,7 +99,10 @@ lists:
       # pour lui. Formes de synthèse, à confirmer au vrai micro.
       - in: "(chillos|chilos|chiot)"
         out: "chillos"
-      - in: "(câlin|calin|câla)"
+      # « Lance Cas là » : « lance câlin » par piper, Kroko (18 décembre
+      # 2026), après trois essais ratés au micro de la chambre la veille au
+      # soir.
+      - in: "(câlin|calin|câla|cala|cas là|ca là|câ là|kala|calins|câlins)"
         out: "câlin"
       - in: "(donne-moi|donne moi|donne-lui|donne lui|donne nous|donne-nous) envie de faire (du sexe|l'amour)"
         out: "câlin"
