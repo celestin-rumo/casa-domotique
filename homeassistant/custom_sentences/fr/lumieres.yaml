@@ -428,8 +428,9 @@ lists:
   # depuis le 17 novembre 2026 ; « bain » reste la salle de bain.
   casa_piece:
     values:
-      # « Est un cuisinier » : « éteins cuisine » au salon (16 décembre 2026).
-      - in: "(cuisine|cuisinier)"
+      # « Est un cuisinier » : « éteins cuisine » au salon (16 décembre 2026) ;
+      # « Est un cuisiné » le 21.
+      - in: "(cuisine|cuisinier|cuisiné)"
         out: "cuisine"
       - in: "salon"
         out: "salon"
@@ -475,7 +476,7 @@ lists:
   # casa_piece sans la chambre, pour « lampe » au singulier.
   casa_piece_lampe:
     values:
-      - in: "cuisine"
+      - in: "(cuisine|cuisinier|cuisiné)"
         out: "cuisine"
       - in: "salon"
         out: "salon"
@@ -665,8 +666,10 @@ expansion_rules:
   mets: "(mets|met|mais|mai|mes|mettre|passe|passer)"
   # « Latin musique », « Et en musique », « est ta musique » (salon, 16
   # décembre 2026, 17 h 41) : « éteins musique » au micro. « Il est en
-  # cuisine », « L’éteint lampe » : le même soir, de loin.
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|est ta|est à|il est en|l'éteint|l’éteint|coupe|couper)"
+  # cuisine », « L’éteint lampe » : le même soir, de loin. « Est en
+  # cuisine » (deux fois), « Mettez en cuisine », « Qui est un lampe
+  # cuisine » : « éteins cuisine » au salon le 21 décembre 2026, 21 h 04.
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|est ta|est à|est en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
