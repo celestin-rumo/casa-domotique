@@ -365,6 +365,16 @@ intents:
           - "<allume> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} (allumées|allumé|on)"
           - "<allume> [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
+      # « Bonsoir » en rentrant : le salon, la cuisine et le couloir s'allument
+      # (22 décembre 2026). Les trois pièces sont fixées ici ; l'ordre intégré
+      # répondrait « Bonsoir » sans rien allumer.
+      - sentences:
+          - "(bonsoir|bon soir|bonsoir nabu|bonsoir à tous|bonsoir la maison)"
+          - "(je suis|on est) (rentré|rentrée|rentrés|à la maison)"
+        slots:
+          casa_piece: "salon"
+          casa_piece_2: "cuisine"
+          casa_piece_3: "couloir"
       # « Lampes salon 50 », « mets les lumières de la cuisine à 30 pourcent ».
       - sentences:
           - "[(mets|mettre|passe|passer|allume|règle)] [les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [à] <casa_luminosite>"
@@ -434,7 +444,9 @@ lists:
         out: "cuisine"
       - in: "salon"
         out: "salon"
-      - in: "chambre"
+      # « Est un musique charnier » : « éteins musique chambre » dans la
+      # chambre (22 décembre 2026).
+      - in: "(chambre|charnier)"
         out: "chambre"
       - in: "(salle de bain|salle de bains|bain)"
         out: "salle de bain"
@@ -669,14 +681,16 @@ expansion_rules:
   # cuisine », « L’éteint lampe » : le même soir, de loin. « Est en
   # cuisine » (deux fois), « Mettez en cuisine », « Qui est un lampe
   # cuisine » : « éteins cuisine » au salon le 21 décembre 2026, 21 h 04.
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|latin|et en|et ta|est ta|est à|est en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
+  # « Et ça en musique », « Étape musique » : « éteins musique » dans la
+  # chambre, le 22 à 7 h 01.
+  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
   # cuisine ». « Allule musique » : le 16 au matin. « Allez cuisine » :
   # « allume cuisine » au salon, le 16 à 15 h 55 ; « A le cuisine » le 18
-  # à 7 h 36.
-  allume: "(allume|allumer|allu|allumé|aveu|alllume|allule|allez|a le)"
+  # à 7 h 36. « Annu salon » : « allume salon » au salon, le 22 à 22 h 49.
+  allume: "(allume|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.
