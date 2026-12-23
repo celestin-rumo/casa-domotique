@@ -42,7 +42,7 @@ intents:
           # cinq » (15 décembre 2026, 23 h 44) ne correspondait à rien, et
           # partait en luminosité de lampe sans cible — « réveil » pris pour
           # une lampe, l'heure pour un pourcentage.
-          - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure} [heure|heures] [{reveil_minutes}]"
+          - "[le] (réveil|reveil|réveille|réveiller) [demain] [à|pour] {reveil_heure} [heure|heures] [{reveil_minutes}]"
           - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure}(heure|heures) [{reveil_minutes}]"
           - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure}[ ]h[ ][{reveil_minutes}]"
   ActiverReveil:

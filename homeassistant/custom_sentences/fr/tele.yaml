@@ -8,7 +8,7 @@ intents:
   TeleEteindre:
     data:
       - sentences:
-          - "(<eteins>|éteinte|éteintes) [la] <tele>"
+          - "(<eteins>|éteinte|éteintes) [(la|une|ma)] <tele>"
           - "(<eteins>|éteinte) (lactée|netflix)"
           - "(éteintez-les|éteintez les|éteins-les|éteint-les)"
 
@@ -19,11 +19,15 @@ intents:
     data:
       - sentences:
           # « Mes pauses » : « mets pause » par piper (23 décembre 2026).
-          - "[(<mets>|fais|faire)] [(en|sur|la|une)] (pause|pauses)"
+          - "[(<mets>|fais|faire)] [(en|sur|la|une)] (pause|pauses|pose|poses)"
+          # « Stop » tout court, refusé deux fois au salon (23 décembre 2026).
+          - "(stop|stoppe|stopper|stopp|arrête|arrete|arrêter)"
       - sentences:
           - "[(<mets>|fais|faire)] [(en|sur|la|une)] pause [(à|sur|de)] <ecran>"
           - "(<mets>|fais) <ecran> (en|sur) pause"
           - "(arrête|arrete|arrêter|stop|stoppe|stopper) <ecran>"
+          - "(arrête|arrete|arrêter|stop|stoppe|stopper) [(la|le|les|cette|ce)] (série|séries|serie|film|films|épisode)"
+          - "[(<mets>|fais|faire)] [(en|sur|la|une)] pause [(à|sur|de)] (série|séries|serie|film)"
           - "<ecran> (pause|stop)"
         slots:
           casa_tele: "oui"
@@ -43,19 +47,29 @@ intents:
   TeleAllumer:
     data:
       - sentences:
-          - "(<allume>|<mets>|lance|lancer) [la] <tele>"
+          - "(<allume>|<mets>|lance|lancer) [(la|une|ma)] <tele>"
+          # « Alllume tel », « A l'hum telle aide » (23 décembre 2026).
+          - "(<allume>|lance|lancer) (tel|telle|telle aide|tel est|t'es laid|t’es laid|télès)"
 
   OuvrirNetflix:
     data:
       - sentences:
           - "[(<allume>|<mets>|lance|lancer|ouvre|ouvrir)] {casa_netflix} [(sur|à) [la] <tele>]"
 
+  # Les lampes seulement : cuisine tamisée, salon et couloir éteints. Avant le
+  # 23 décembre 2026, « film » était un mot de casa_scene (ambiances.yaml).
+  AmbianceFilm:
+    data:
+      - sentences:
+          - "[(<mets>|mettre|lance|lancer|passe|active)] (l'ambiance|ambiance|la scène|scène|le mode|mode) [(tamisé|tamisée|tamiser)] (film|films) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(tamisé|tamisée|tamiser) film [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+
   RegarderFilm:
     data:
       - sentences:
           - "[un] film"
           - "(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder) (un|le|des) (film|films)"
-          - "(<mets>|lance|lancer) un film"
+          - "(<mets>|lance|lancer) [un] film"
 
   RegarderSerie:
     data:
@@ -78,7 +92,7 @@ intents:
 
 expansion_rules:
   lancer: "(<mets>|<allume>|lance|lancer|joue|(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder))"
-  vampire: "[(the|de|le|les|un)] (vampire|vampires|bamployeur|vampailleur|vampaille|vampaie|vampayeur|vampayer|vampeur|bampire|bampaieur|banpailleur|vam payeur|vent pailleur|van payeur)"
+  vampire: "[(the|de|le|les|un)] (vampire|vampires|bamployeur|vampailleur|vampaille|vampaie|vampayeur|vampayer|vampeur|bampire|bampaieur|banpailleur|vam payeur|mon payer|mon payeur|bon payeur|vent pailleur|van payeur)"
   ecran: "([la] <tele>|{casa_netflix}|la série|le film|l'épisode)"
   tele: "(télé|tele|télés|tv|t v|télévision|téléviseur)"
 

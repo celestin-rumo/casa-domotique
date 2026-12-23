@@ -16,6 +16,13 @@
 # dans la liste casa_serie (custom_sentences/fr/tele.yaml), rien ici.
 wake_on_lan:
 
+# Le profil Netflix a-t-il été choisi depuis que la télé est allumée ? Remis à
+# non quand elle s'éteint (automatisation plus bas).
+input_boolean:
+  tele_profil_choisi:
+    name: Télé · profil Netflix choisi
+    icon: mdi:account-check
+
 script:
   tele_allumer:
     alias: Télé · allumer
@@ -84,10 +91,11 @@ script:
       # LE PROFIL. Au démarrage, Netflix demande « Qui est-ce ? » et n'a pas de
       # réglage pour s'en passer ; le dernier profil utilisé est déjà
       # sélectionné. On appuie donc sur OK à la place de Celestin (demandé le
-      # 23 décembre 2026). Seulement si la télé dormait : déjà ouvert, Netflix
-      # ne demande rien, et OK lancerait ou arrêterait autre chose.
+      # 23 décembre 2026), une seule fois par allumage de la télé : ensuite,
+      # Netflix ne demande plus rien, et OK lancerait ou arrêterait autre
+      # chose. « Allume télé » puis « lance Netflix » compte aussi.
       - condition: template
-        value_template: "{{ dormait }}"
+        value_template: "{{ dormait or is_state('input_boolean.tele_profil_choisi', 'off') }}"
       - wait_template: "{{ is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix') }}"
         timeout: "00:00:20"
         continue_on_timeout: false
@@ -102,37 +110,52 @@ script:
         data:
           entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
           button: ENTER
+      - service: input_boolean.turn_on
+        target: { entity_id: input_boolean.tele_profil_choisi }
 
-  # Tout s'éteint sauf la télé, puis « Tamisé film » (scène de la cuisine).
+  # Tout s'éteint sauf la télé, et « Tamisé film » (scène de la cuisine).
   # Pas script.mood_off : il arrête TOUS les lecteurs, donc aussi le film.
+  # « Ambiance film » ne touche qu'à la cuisine, au salon et au couloir
+  # (lampes_seulement) : ni la chambre, ni la musique, ni la télé.
   ambiance_film:
     alias: Ambiance film
     icon: mdi:movie-open
     mode: restart
+    fields:
+      lampes_seulement:
+        description: Vrai pour n'éteindre que les lampes du salon et du couloir
+        example: false
     variables:
       # Les lampes de la scène ne sont pas éteintes, elle les règle elle-même.
+      # Sauf au salon et au couloir, toujours éteints (demandé le 23 décembre
+      # 2026) : la scène contient « couloir 3 » et l'allumait.
       # Les groupes sont écartés : en éteindre un éteindrait aussi les siennes.
       a_eteindre: >-
-        {{ states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id')
-           | reject('search', '_led_ring$') | select('has_value')
-           | reject('in', state_attr('scene.tamise', 'entity_id') or []) | list }}
+        {% set noires = area_entities('living_room') + area_entities('couloir') %}
+        {% set reglees = (state_attr('scene.tamise', 'entity_id') or []) | reject('in', noires) | list %}
+        {% set lampes = states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id')
+           | reject('search', '_led_ring$') | select('has_value') | reject('in', reglees) | list %}
+        {{ lampes | select('in', noires) | list if lampes_seulement | default(false) else lampes }}
     sequence:
-      # Un lever ou un coucher en cours rallumerait ses lampes (mood_off).
-      - service: script.turn_off
-        target:
-          entity_id: [script.reveil, script.reveil_musique, script.coucher, script.coucher_musique]
-        continue_on_error: true
-      - service: timer.cancel
-        target: { entity_id: [timer.reveil_bonjour, timer.coucher] }
-        continue_on_error: true
-      - service: media_player.media_stop
-        target: { entity_id: [media_player.ma_salon, media_player.ma_chambre] }
+      - if: "{{ not (lampes_seulement | default(false)) }}"
+        then:
+          # Un lever ou un coucher en cours rallumerait ses lampes (mood_off).
+          - service: script.turn_off
+            target:
+              entity_id: [script.reveil, script.reveil_musique, script.coucher, script.coucher_musique]
+            continue_on_error: true
+          - service: timer.cancel
+            target: { entity_id: [timer.reveil_bonjour, timer.coucher] }
+            continue_on_error: true
+          - service: media_player.media_stop
+            target: { entity_id: [media_player.ma_salon, media_player.ma_chambre] }
+            continue_on_error: true
+      # La scène d'abord : éteindre après elle reprend « couloir 3 ».
+      - service: scene.turn_on
+        target: { entity_id: scene.tamise }
         continue_on_error: true
       - service: light.turn_off
         target: { entity_id: "{{ a_eteindre }}" }
-        continue_on_error: true
-      - service: scene.turn_on
-        target: { entity_id: scene.tamise }
         continue_on_error: true
       - service: script.turn_on
         target: { entity_id: script.lumieres_retenter }
@@ -145,6 +168,29 @@ script:
         continue_on_error: true
 
 automation:
+  # Choisi à la télécommande : quelque chose joue, ou on a quitté Netflix.
+  - id: tele_profil_suivi
+    alias: Télé → retenir si le profil Netflix est choisi
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+    condition:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state is not none }}"
+    action:
+      - choose:
+          - conditions: "{{ trigger.to_state.state in ['off', 'unavailable'] }}"
+            sequence:
+              - service: input_boolean.turn_off
+                target: { entity_id: input_boolean.tele_profil_choisi }
+          - conditions: >-
+              {{ trigger.from_state.attributes.get('source') == 'Netflix'
+                 and (trigger.to_state.attributes.get('source') != 'Netflix' or trigger.to_state.state == 'playing') }}
+            sequence:
+              - service: input_boolean.turn_on
+                target: { entity_id: input_boolean.tele_profil_choisi }
+
   # Sans ce déclencheur, Home Assistant ne propose pas d'allumer la télé et la
   # dit « indisponible » quand elle est éteinte.
   - id: tele_allumer_demande
@@ -225,6 +271,12 @@ intent_script:
       - service: media_player.media_play
         target: { entity_id: "{{ cible }}" }
         continue_on_error: true
+
+  AmbianceFilm:
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.ambiance_film }
+        data: { variables: { lampes_seulement: true } }
 
   RegarderFilm:
     action:

@@ -45,22 +45,20 @@ intents:
     data:
       - sentences:
           - "(mets|mettre|lance|lancer|passe|active) [l'ambiance|ambiance|la scène|scène] {casa_scene} [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
-          # « mode nuit », « mode film » : comme pour les ambiances générales.
+          # « mode nuit » : comme pour les ambiances générales.
           - "(ambiance|scène|mode|le mode) {casa_scene} [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "{casa_scene} [(dans|à|au)] [la|le|l'] {casa_piece}"
       # « Tamisé » seul est l'ordre de tamiser (lumieres.yaml), qui marche
       # partout. Précédé d'« ambiance », c'est la scène de ce nom — « douche
-      # tamisé », « Tamisé film » au salon. Le mot est donc fixé ici plutôt
+      # tamisé ». Le mot est donc fixé ici plutôt
       # que mis dans casa_scene, où il se battrait avec le tamisage.
       - sentences:
           - "(<mets>|mettre|lance|lancer|active) (l'ambiance|ambiance|la scène|scène) (tamisé|tamisée|tamiser) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
           - "(ambiance|scène) (tamisé|tamisée|tamiser) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
         slots:
           casa_scene: "tamisé"
-      # « Tamisé film », « tamisé chill » sans « ambiance » devant : le mot
-      # qui suit est celui cherché dans les scènes — « Tamisé film » dans la
-      # cuisine, « Nightly chill » dans la chambre. « Tamiser film » est ce
-      # que Kroko en écrit (15 décembre 2026).
+      # « Tamisé chill » sans « ambiance » devant : le mot qui suit est celui
+      # cherché dans les scènes, « Nightly chill » dans la chambre.
       - sentences:
           - "(tamisé|tamisée|tamiser) {casa_scene} [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
 
@@ -75,8 +73,7 @@ lists:
       # « Ambiance Thil » : « ambiance chill » par piper, Kroko (15 décembre 2026).
       - in: "(chill|thil)"
         out: "chill"
-      - in: "film"
-        out: "film"
+      # « film » est à part : AmbianceFilm, dans tele.yaml.
       - in: "(sexy|sexy rose|bain sexy)"
         out: "sexy"
       - in: "(nightly|nuit)"
@@ -91,7 +88,7 @@ lists:
       # « cinéma » reviendra avec la TV : le mot ne sert à rien tant que
       # script.mood_cinema n'existe pas, et packages/ambiances.yaml
       # répondrait qu'il ne connaît pas l'ambiance.
-      - in: "détente"
+      - in: "(détente|détentes|déteinte|détend)"
         out: "détente"
       - in: "focus"
         out: "focus"
@@ -109,6 +106,10 @@ lists:
         out: "câlin"
       # « On se fait des câlins » (16 décembre 2026), au singulier comme au
       # pluriel, avec ou sans accent.
+      # « Dans ce cas là » : « lance câlin », deux voix sur trois (23 décembre
+      # 2026). La phrase entière, jamais un morceau d'un autre ordre.
+      - in: "dans ce (cas là|cas-là|calais|calet|câlin)"
+        out: "câlin"
       - in: "on se fait (un câlin|un calin|des câlins|des calins|un câla|des câlas)"
         out: "câlin"
       # « Tout éteindre » coupe les lumières ET la musique : script.mood_off
