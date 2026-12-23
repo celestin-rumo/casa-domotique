@@ -101,7 +101,7 @@ script:
         timeout: "00:00:05"
       - condition: template
         value_template: >-
-          {{ is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'idle')
+          {{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['idle', 'on']
              and is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix') }}
       - service: webostv.button
         data:
@@ -290,7 +290,7 @@ intent_script:
   TeleAllumer:
     action:
       # Déjà allumée, écran noir : le rallumer.
-      - if: "{{ is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'idle') }}"
+      - if: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['idle', 'on'] }}"
         then:
           - service: script.turn_on
             target: { entity_id: script.tele_reveil_ecran }
@@ -364,8 +364,9 @@ intent_script:
             {%- set son = 'media_player.ma_salon' if salon else 'media_player.ma_chambre' -%}
             {%- if casa_tele is defined -%}{{ tv }}
             {%- elif salon and is_state(tv, 'paused') -%}{{ tv }}
-            {#- « idle » : en pause depuis plus de 3 minutes (tele_reprendre). -#}
-            {%- elif salon and is_state(tv, 'idle') and is_state_attr(tv, 'source', 'Netflix') -%}{{ tv }}
+            {#- « idle » : en pause depuis plus de 3 minutes (tele_reprendre) ; « on » :
+                pareil, après un redémarrage de Home Assistant. -#}
+            {%- elif salon and states(tv) in ['idle', 'on'] and is_state_attr(tv, 'source', 'Netflix') -%}{{ tv }}
             {%- elif is_state(son, 'paused') -%}{{ son }}
             {%- elif is_state(tv, 'paused') -%}{{ tv }}
             {%- else -%}{{ son }}

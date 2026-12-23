@@ -21,12 +21,12 @@ intents:
           # « Mes pauses » : « mets pause » par piper (23 décembre 2026).
           - "[(<mets>|fais|faire)] [(en|sur|la|une)] (pause|pauses|pose|poses)"
           # « Stop » tout court, refusé deux fois au salon (23 décembre 2026).
-          - "(stop|stoppe|stopper|stopp|arrête|arrete|arrêter)"
+          - "(<stop>|arrête|arrete|arrêter)"
       - sentences:
           - "[(<mets>|fais|faire)] [(en|sur|la|une)] pause [(à|sur|de)] <ecran>"
           - "(<mets>|fais) <ecran> (en|sur) pause"
-          - "(arrête|arrete|arrêter|stop|stoppe|stopper) <ecran>"
-          - "(arrête|arrete|arrêter|stop|stoppe|stopper) [(la|le|les|cette|ce)] (série|séries|serie|film|films|épisode)"
+          - "(arrête|arrete|arrêter|<stop>) <ecran>"
+          - "(arrête|arrete|arrêter|<stop>) [(la|le|les|cette|ce)] (série|séries|serie|film|films|épisode)"
           - "[(<mets>|fais|faire)] [(en|sur|la|une)] pause [(à|sur|de)] (série|séries|serie|film)"
           - "<ecran> (pause|stop)"
         slots:
@@ -110,6 +110,8 @@ intents:
           casa_serie: "70143860"
 
 expansion_rules:
+  # « Sop » au salon (23 décembre 2026) ; les autres sont ses voisins probables.
+  stop: "(stop|stoppe|stopper|stopp|stope|stob|sop|sope|estop|top)"
   reculer: "(reviens|revient|revien|revenir|revenez|recul|recule|recules|reculer|reculez|retourne|retourner)"
   lancer: "(<mets>|<allume>|lance|lancer|joue|(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder))"
   vampire: "[(the|de|le|les|un)] (vampire|vampires|bamployeur|vampailleur|vampaille|vampaie|vampayeur|vampayer|vampeur|bampire|bampaieur|banpailleur|vam payeur|mon payer|mon payeur|bon payeur|vent pailleur|van payeur)"
