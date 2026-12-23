@@ -469,8 +469,9 @@ lists:
   casa_lampe_nom:
     values:
       # « Bordeaux », « bambou », « bandeaux » : ce que le micro écrit pour
-      # « bandeau » dit seul (14 décembre 2026) ; « Bando » le 16.
-      - in: "(bandeau|bandeaux|bordeaux|bambou|bando|flux gradient|gradient|flux gradi|gradi)"
+      # « bandeau » dit seul (14 décembre 2026) ; « Bando » le 16 ; « Est un
+      # manteau » le 23 (« éteins bandeau », chambre, 7 h 30).
+      - in: "(bandeau|bandeaux|bordeaux|bambou|bando|manteau|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
       # « État lamp chambre » : « éteins lampe chambre » au micro. « Alllume
       # blanc, chambre » : « allume lampe chambre » (15 décembre 2026) —
@@ -532,7 +533,8 @@ lists:
 
   casa_lampe:
     values:
-      - in: "(bandeau|bandeaux|bordeaux|bambou|bando|flux gradient|gradient|flux gradi|gradi)"
+      # Même liste que casa_lampe_nom, « manteau » compris (23 décembre 2026).
+      - in: "(bandeau|bandeaux|bordeaux|bambou|bando|manteau|flux gradient|gradient|flux gradi|gradi)"
         out: "bandeau"
       - in: "(lampe chambre|lampe de la chambre|lamp chambre)"
         out: "lampe chambre"
