@@ -113,6 +113,36 @@ script:
       - service: input_boolean.turn_on
         target: { entity_id: input_boolean.tele_profil_choisi }
 
+  # Reculer dans Netflix (demandé le 23 décembre 2026). La télé n'a pas d'ordre
+  # « va à telle seconde » : on appuie sur la flèche gauche, 10 secondes par
+  # appui, puis sur lecture pour repartir de là. Lecture et pas OK : si la
+  # vidéo joue déjà, OK la mettrait en pause.
+  tele_reculer:
+    alias: Télé · reculer dans Netflix
+    icon: mdi:rewind-10
+    mode: queued
+    fields:
+      secondes:
+        description: De combien reculer, par dizaines
+        example: 30
+    sequence:
+      # Dans un menu, la flèche déplacerait la sélection.
+      - condition: template
+        value_template: >-
+          {{ is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix')
+             and states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['playing', 'paused'] }}
+      - repeat:
+          count: "{{ [[(secondes | default(10) | int(10)) // 10, 1] | max, 12] | min }}"
+          sequence:
+            - service: webostv.button
+              data:
+                entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+                button: LEFT
+            - delay: { milliseconds: 400 }
+      - delay: { milliseconds: 600 }
+      - service: media_player.media_play
+        target: { entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp }
+
   # Tout s'éteint sauf la télé, et « Tamisé film » (scène de la cuisine).
   # Pas script.mood_off : il arrête TOUS les lecteurs, donc aussi le film.
   # « Ambiance film » ne touche qu'à la cuisine, au salon et au couloir
@@ -254,6 +284,19 @@ intent_script:
       - service: media_player.media_pause
         target: { entity_id: "{{ cible }}" }
         continue_on_error: true
+
+  TeleReculer:
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.tele_reculer }
+        data: { variables: { secondes: "{{ casa_recul | default(10) | int(10) }}" } }
+    # Muet quand l'image recule ; sinon, dire pourquoi rien ne bouge.
+    speech:
+      text: >-
+        {%- if not (is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix')
+                    and states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['playing', 'paused']) -%}
+          Netflix ne joue rien.
+        {%- endif -%}
 
   TeleReprendre:
     action:

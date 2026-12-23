@@ -44,6 +44,25 @@ intents:
         slots:
           casa_tele: "oui"
 
+  # 10 secondes, 30 avec « beaucoup », ou la durée dite.
+  TeleReculer:
+    data:
+      - sentences:
+          - "<reculer> [(en|un peu en)] [(arrière|arriere)]"
+          - "<reculer> un peu"
+          - "(en arrière|retour arrière)"
+        slots:
+          casa_recul: "10"
+      - sentences:
+          - "<reculer> beaucoup [en (arrière|arriere)]"
+          - "<reculer> en (arrière|arriere) beaucoup"
+          - "beaucoup en (arrière|arriere)"
+        slots:
+          casa_recul: "30"
+      - sentences:
+          - "<reculer> [en (arrière|arriere)] [(de|d'|d’)] {casa_recul}"
+          - "<reculer> [(de|d'|d’)] {casa_recul} en (arrière|arriere)"
+
   TeleAllumer:
     data:
       - sentences:
@@ -91,12 +110,25 @@ intents:
           casa_serie: "70143860"
 
 expansion_rules:
+  reculer: "(reviens|revient|revien|revenir|revenez|recul|recule|recules|reculer|reculez|retourne|retourner)"
   lancer: "(<mets>|<allume>|lance|lancer|joue|(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder))"
   vampire: "[(the|de|le|les|un)] (vampire|vampires|bamployeur|vampailleur|vampaille|vampaie|vampayeur|vampayer|vampeur|bampire|bampaieur|banpailleur|vam payeur|mon payer|mon payeur|bon payeur|vent pailleur|van payeur)"
   ecran: "([la] <tele>|{casa_netflix}|la série|le film|l'épisode)"
   tele: "(télé|tele|télés|tv|t v|télévision|téléviseur)"
 
 lists:
+  casa_recul:
+    values:
+      - in: "(10|dix) secondes"
+        out: "10"
+      - in: "(20|vingt) secondes"
+        out: "20"
+      - in: "(30|trente) secondes"
+        out: "30"
+      - in: "(1|une) minute"
+        out: "60"
+      - in: "(2|deux) minutes"
+        out: "120"
   # N'importe quels mots : la fin inventée d'un titre.
   casa_reste:
     wildcard: true
