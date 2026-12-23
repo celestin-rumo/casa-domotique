@@ -81,7 +81,7 @@ script:
           button: UP
         continue_on_error: true
 
-  # Reprendre la vidéo. Après 3 minutes de pause, Netflix la décharge : la télé
+  # Reprendre la vidéo. Après une longue pause, Netflix la décharge : la télé
   # passe de « paused » à « idle », et l'ordre lecture peut rester sans effet.
   # OK n'est donc envoyé que si rien ne joue après lui.
   tele_reprendre:
@@ -250,6 +250,40 @@ script:
         continue_on_error: true
 
 automation:
+  # Empêcher la veille pendant une pause. Le 23 décembre 2026, Netflix a lâché
+  # la vidéo après 3 minutes de pause (d'autres ont tenu 7 minutes), et il est
+  # reparti de l'accueil. Une touche toutes les 2 minutes : la télé croit que
+  # quelqu'un est là. Haut puis bas, pour que la sélection revienne à sa place.
+  # Une heure au plus : une image fixe plus longtemps marquerait l'écran OLED.
+  - id: tele_pause_eveillee
+    alias: Télé → rester éveillée pendant une pause Netflix
+    mode: single
+    trigger:
+      - platform: time_pattern
+        minutes: "/2"
+    condition:
+      - condition: template
+        value_template: >-
+          {{ is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'paused')
+             and is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix')
+             and (now() - states['media_player.lg_webos_tv_oled77c6elb_cvsqljp'].last_changed).total_seconds() < 3600 }}
+    action:
+      - service: webostv.button
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          button: UP
+        continue_on_error: true
+      - delay: { milliseconds: 500 }
+      # Reprise entre-temps : ne plus rien toucher.
+      - condition: state
+        entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+        state: paused
+      - service: webostv.button
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          button: DOWN
+        continue_on_error: true
+
   # Choisi à la télécommande : quelque chose joue, ou on a quitté Netflix.
   - id: tele_profil_suivi
     alias: Télé → retenir si le profil Netflix est choisi
@@ -364,7 +398,7 @@ intent_script:
             {%- set son = 'media_player.ma_salon' if salon else 'media_player.ma_chambre' -%}
             {%- if casa_tele is defined -%}{{ tv }}
             {%- elif salon and is_state(tv, 'paused') -%}{{ tv }}
-            {#- « idle » : en pause depuis plus de 3 minutes (tele_reprendre) ; « on » :
+            {#- « idle » : vidéo déchargée pendant une pause (tele_reprendre) ; « on » :
                 pareil, après un redémarrage de Home Assistant. -#}
             {%- elif salon and states(tv) in ['idle', 'on'] and is_state_attr(tv, 'source', 'Netflix') -%}{{ tv }}
             {%- elif is_state(son, 'paused') -%}{{ son }}
