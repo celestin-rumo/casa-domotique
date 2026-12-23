@@ -63,11 +63,29 @@ intents:
           - "[(<mets>|<allume>|lance|lancer|joue)] [la série] {casa_serie}"
           - "(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder) [la série] {casa_serie}"
 
+      # Kroko devine le début de « Vampire Diaries » et invente la fin :
+      # « Lance Bamployeur dys » au salon, « vampire d'Airis », « vampailleur
+      # d'y Reiz » par piper (23 décembre 2026). Tout est donc accepté après
+      # un début qui ressemble à « vampire ». Le titre français, « Journal
+      # d'un vampire », est transcrit sans faute.
+      - sentences:
+          - "[<lancer>] [la série] <vampire> [{casa_reste}]"
+          - "[<lancer>] [la série] [(le|les)] journal (d'un|d’un|d'en|d’en|de) (vampire|vampires)"
+          # « Lancer Dyvis », au salon : le début avalé, d'où le verbe exigé.
+          - "<lancer> [la série] (dyvis|dyvies|diaries|diary|diarry)"
+        slots:
+          casa_serie: "70143860"
+
 expansion_rules:
+  lancer: "(<mets>|<allume>|lance|lancer|joue|(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder))"
+  vampire: "[(the|de|le|les|un)] (vampire|vampires|bamployeur|vampailleur|vampaille|vampaie|vampayeur|vampayer|vampeur|bampire|bampaieur|banpailleur|vam payeur|vent pailleur|van payeur)"
   ecran: "([la] <tele>|{casa_netflix}|la série|le film|l'épisode)"
   tele: "(télé|tele|télés|tv|t v|télévision|téléviseur)"
 
 lists:
+  # N'importe quels mots : la fin inventée d'un titre.
+  casa_reste:
+    wildcard: true
   casa_netflix:
     values:
       # « Manetflix » : « mets Netflix » par piper (23 décembre 2026).
@@ -76,10 +94,6 @@ lists:
   # in : ce que Kroko écrit ; out : le numéro du titre, netflix.com/title/<numéro>.
   casa_serie:
     values:
-      # The Vampire Diaries. Kroko ne connaît pas ce titre anglais : « Vampire
-      # diarry », « vampire diarrh », « Tovir Diarry » par piper (23 décembre
-      # 2026). « Vampire » seul suffit donc.
-      - in: "[(the|de|le|les)] (vampire|vampires) [(diaries|diary|diarie|diarry|diarri|diarrh|diarrhée|dairies|daries|dairi)]"
-        out: "70143860"
+      # The Vampire Diaries ; ses autres graphies sont dans RegarderSerie.
       - in: "tovir (diarry|diary|diaries)"
         out: "70143860"

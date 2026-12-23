@@ -8,7 +8,7 @@
 # L'ALLUMER. webOS ne répond plus quand la télé dort : on la réveille par le
 # réseau (Wake-on-LAN), et il faut que la télé l'accepte — Paramètres →
 # Assistance → Contrôle IP → Wake on LAN, ou « Allumer via Wi-Fi ». Si elle ne
-# bouge pas en 15 s, second essai par Google Cast, qui sait aussi la réveiller.
+# bouge pas en 10 s, second essai par Google Cast, qui sait aussi la réveiller.
 #
 # UNE SÉRIE PRÉCISE. Netflix accepte l'adresse d'un titre au lancement :
 # m=https://www.netflix.com/watch/<numéro>, le numéro étant celui de
@@ -26,21 +26,32 @@ script:
     sequence:
       - condition: template
         value_template: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['off', 'unavailable', 'unknown'] }}"
-      # Plusieurs paquets : en Wi-Fi, un seul se perd facilement.
+      # Un paquet toutes les 2 s jusqu'à ce qu'elle réponde, 40 s au plus. Une
+      # télé qu'on vient d'éteindre n'écoute pas encore : envoyés une seule
+      # fois, les paquets se perdaient, et elle a mis 42 s (23 décembre 2026).
       - repeat:
-          count: 3
+          while: "{{ repeat.index <= 20 and states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['off', 'unavailable', 'unknown'] }}"
           sequence:
             - service: wake_on_lan.send_magic_packet
               data: { mac: "8c:77:79:61:c8:a4" }
               continue_on_error: true
-            - delay: { milliseconds: 500 }
-      - wait_template: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') not in ['off', 'unavailable', 'unknown'] }}"
-        timeout: "00:00:15"
-      - if: "{{ not wait.completed }}"
-        then:
-          - service: media_player.turn_on
-            target: { entity_id: media_player.oled77c6elb_cvsqljp2480 }
-            continue_on_error: true
+            # Au cinquième essai, Google Cast, sans attendre sa réponse.
+            - if: "{{ repeat.index == 5 }}"
+              then:
+                - service: script.turn_on
+                  target: { entity_id: script.tele_allumer_cast }
+            - wait_template: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') not in ['off', 'unavailable', 'unknown'] }}"
+              timeout: "00:00:02"
+
+  tele_allumer_cast:
+    alias: Télé · allumer par Google Cast
+    icon: mdi:cast
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - service: media_player.turn_on
+        target: { entity_id: media_player.oled77c6elb_cvsqljp2480 }
+        continue_on_error: true
 
   # Ouvrir Netflix, sur un titre s'il est donné, en allumant la télé au besoin.
   tele_netflix:
@@ -70,6 +81,27 @@ script:
           payload: >-
             {{ {'id': 'netflix', 'contentId': 'm=https://www.netflix.com/watch/' ~ titre}
                if titre | default('', true) | string | length > 0 else {'id': 'netflix'} }}
+      # LE PROFIL. Au démarrage, Netflix demande « Qui est-ce ? » et n'a pas de
+      # réglage pour s'en passer ; le dernier profil utilisé est déjà
+      # sélectionné. On appuie donc sur OK à la place de Celestin (demandé le
+      # 23 décembre 2026). Seulement si la télé dormait : déjà ouvert, Netflix
+      # ne demande rien, et OK lancerait ou arrêterait autre chose.
+      - condition: template
+        value_template: "{{ dormait }}"
+      - wait_template: "{{ is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix') }}"
+        timeout: "00:00:20"
+        continue_on_timeout: false
+      # Le temps que l'écran des profils s'affiche. Trop court : le profil
+      # reste à choisir à la main ; allonger ici.
+      - delay: { seconds: 12 }
+      - condition: template
+        value_template: >-
+          {{ is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix')
+             and not is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'playing') }}
+      - service: webostv.button
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          button: ENTER
 
   # Tout s'éteint sauf la télé, puis « Tamisé film » (scène de la cuisine).
   # Pas script.mood_off : il arrête TOUS les lecteurs, donc aussi le film.
