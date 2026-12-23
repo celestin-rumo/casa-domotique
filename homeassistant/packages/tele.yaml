@@ -1,0 +1,213 @@
+# La télé du salon à la voix : « je regarde un film », « Vampire Diaries ».
+#
+# LA TÉLÉ. LG OLED77C6, associée le 23 décembre 2026 par l'intégration LG
+# webOS TV (Paramètres → Appareils et services), adresse 192.168.1.243. Elle
+# existe trois fois dans Home Assistant : par webOS (celle d'ici, la seule qui
+# sache changer d'application), par Google Cast et par Music Assistant.
+#
+# L'ALLUMER. webOS ne répond plus quand la télé dort : on la réveille par le
+# réseau (Wake-on-LAN), et il faut que la télé l'accepte — Paramètres →
+# Assistance → Contrôle IP → Wake on LAN, ou « Allumer via Wi-Fi ». Si elle ne
+# bouge pas en 15 s, second essai par Google Cast, qui sait aussi la réveiller.
+#
+# UNE SÉRIE PRÉCISE. Netflix accepte l'adresse d'un titre au lancement :
+# m=https://www.netflix.com/watch/<numéro>, le numéro étant celui de
+# netflix.com/title/<numéro>. Pour une série de plus : son mot et son numéro
+# dans la liste casa_serie (custom_sentences/fr/tele.yaml), rien ici.
+wake_on_lan:
+
+script:
+  tele_allumer:
+    alias: Télé · allumer
+    icon: mdi:television
+    # Un second appel pendant le réveil n'ajoute rien.
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - condition: template
+        value_template: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['off', 'unavailable', 'unknown'] }}"
+      # Plusieurs paquets : en Wi-Fi, un seul se perd facilement.
+      - repeat:
+          count: 3
+          sequence:
+            - service: wake_on_lan.send_magic_packet
+              data: { mac: "8c:77:79:61:c8:a4" }
+              continue_on_error: true
+            - delay: { milliseconds: 500 }
+      - wait_template: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') not in ['off', 'unavailable', 'unknown'] }}"
+        timeout: "00:00:15"
+      - if: "{{ not wait.completed }}"
+        then:
+          - service: media_player.turn_on
+            target: { entity_id: media_player.oled77c6elb_cvsqljp2480 }
+            continue_on_error: true
+
+  # Ouvrir Netflix, sur un titre s'il est donné, en allumant la télé au besoin.
+  tele_netflix:
+    alias: Télé · Netflix
+    icon: mdi:netflix
+    mode: restart
+    fields:
+      titre:
+        description: Le numéro du titre (netflix.com/title/…), vide pour l'accueil
+        example: "70143860"
+    variables:
+      dormait: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['off', 'unavailable', 'unknown'] }}"
+    sequence:
+      - if: "{{ dormait }}"
+        then:
+          - service: script.turn_on
+            target: { entity_id: script.tele_allumer }
+          - wait_template: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') not in ['off', 'unavailable', 'unknown'] }}"
+            timeout: "00:00:45"
+            continue_on_timeout: false
+          # webOS répond avant que le Wi-Fi et les applications soient prêts.
+          - delay: { seconds: 4 }
+      - service: webostv.command
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          command: system.launcher/launch
+          payload: >-
+            {{ {'id': 'netflix', 'contentId': 'm=https://www.netflix.com/watch/' ~ titre}
+               if titre | default('', true) | string | length > 0 else {'id': 'netflix'} }}
+
+  # Tout s'éteint sauf la télé, puis « Tamisé film » (scène de la cuisine).
+  # Pas script.mood_off : il arrête TOUS les lecteurs, donc aussi le film.
+  ambiance_film:
+    alias: Ambiance film
+    icon: mdi:movie-open
+    mode: restart
+    variables:
+      # Les lampes de la scène ne sont pas éteintes, elle les règle elle-même.
+      # Les groupes sont écartés : en éteindre un éteindrait aussi les siennes.
+      a_eteindre: >-
+        {{ states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id')
+           | reject('search', '_led_ring$') | select('has_value')
+           | reject('in', state_attr('scene.tamise', 'entity_id') or []) | list }}
+    sequence:
+      # Un lever ou un coucher en cours rallumerait ses lampes (mood_off).
+      - service: script.turn_off
+        target:
+          entity_id: [script.reveil, script.reveil_musique, script.coucher, script.coucher_musique]
+        continue_on_error: true
+      - service: timer.cancel
+        target: { entity_id: [timer.reveil_bonjour, timer.coucher] }
+        continue_on_error: true
+      - service: media_player.media_stop
+        target: { entity_id: [media_player.ma_salon, media_player.ma_chambre] }
+        continue_on_error: true
+      - service: light.turn_off
+        target: { entity_id: "{{ a_eteindre }}" }
+        continue_on_error: true
+      - service: scene.turn_on
+        target: { entity_id: scene.tamise }
+        continue_on_error: true
+      - service: script.turn_on
+        target: { entity_id: script.lumieres_retenter }
+        data: { variables: { lampes: "{{ a_eteindre }}", etat: "off", niveau: 0 } }
+        continue_on_error: true
+      # L'app ne doit plus montrer l'ambiance d'avant.
+      - service: input_select.select_option
+        target: { entity_id: input_select.mood }
+        data: { option: aucune }
+        continue_on_error: true
+
+automation:
+  # Sans ce déclencheur, Home Assistant ne propose pas d'allumer la télé et la
+  # dit « indisponible » quand elle est éteinte.
+  - id: tele_allumer_demande
+    alias: Télé → l'allumer quand on le demande
+    trigger:
+      - platform: webostv.turn_on
+        entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.tele_allumer }
+
+# Muets : les lampes et l'écran répondent. Les scripts partent sans qu'on les
+# attende, sinon le satellite resterait en suspens pendant le réveil de la télé.
+intent_script:
+  TeleAllumer:
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.tele_allumer }
+
+  # Sans condition sur l'état : une télé déjà éteinte ne répond pas, et
+  # l'erreur ne doit pas faire dire « une erreur est survenue ».
+  TeleEteindre:
+    action:
+      - service: media_player.turn_off
+        target: { entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp }
+        continue_on_error: true
+
+  # Netflix seul, sans toucher aux lampes ni à la musique. Déjà ouvert et en
+  # pause, il reprend ; déjà en lecture, on n'y touche pas.
+  OuvrirNetflix:
+    action:
+      - variables:
+          etat: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') }}"
+          ouvert: "{{ is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix') }}"
+      - choose:
+          - conditions: "{{ ouvert and etat == 'paused' }}"
+            sequence:
+              - service: media_player.media_play
+                target: { entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp }
+          - conditions: "{{ ouvert and etat == 'playing' }}"
+            sequence: []
+        default:
+          - service: script.turn_on
+            target: { entity_id: script.tele_netflix }
+
+  # « Pause » et « continue » : la télé si elle est nommée. Sinon ce qui joue
+  # (ou attend) : au salon la télé d'abord, dans la chambre son enceinte.
+  TelePause:
+    action:
+      - variables:
+          cible: >-
+            {%- set tv = 'media_player.lg_webos_tv_oled77c6elb_cvsqljp' -%}
+            {%- set salon = preferred_area_id | default('') in ['living_room', 'kitchen'] -%}
+            {%- set son = 'media_player.ma_salon' if salon else 'media_player.ma_chambre' -%}
+            {%- if casa_tele is defined -%}{{ tv }}
+            {%- elif salon and is_state(tv, 'playing') -%}{{ tv }}
+            {%- elif is_state(son, 'playing') -%}{{ son }}
+            {%- elif states(tv) in ['playing', 'on'] -%}{{ tv }}
+            {%- else -%}{{ son }}
+            {%- endif -%}
+      - service: media_player.media_pause
+        target: { entity_id: "{{ cible }}" }
+        continue_on_error: true
+
+  TeleReprendre:
+    action:
+      - variables:
+          cible: >-
+            {%- set tv = 'media_player.lg_webos_tv_oled77c6elb_cvsqljp' -%}
+            {%- set salon = preferred_area_id | default('') in ['living_room', 'kitchen'] -%}
+            {%- set son = 'media_player.ma_salon' if salon else 'media_player.ma_chambre' -%}
+            {%- if casa_tele is defined -%}{{ tv }}
+            {%- elif salon and is_state(tv, 'paused') -%}{{ tv }}
+            {%- elif is_state(son, 'paused') -%}{{ son }}
+            {%- elif is_state(tv, 'paused') -%}{{ tv }}
+            {%- else -%}{{ son }}
+            {%- endif -%}
+      - service: media_player.media_play
+        target: { entity_id: "{{ cible }}" }
+        continue_on_error: true
+
+  RegarderFilm:
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.ambiance_film }
+      # Allumée, la télé garde ce qu'elle montre : le film y est peut-être déjà.
+      - if: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') in ['off', 'unavailable', 'unknown'] }}"
+        then:
+          - service: script.turn_on
+            target: { entity_id: script.tele_netflix }
+
+  RegarderSerie:
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.ambiance_film }
+      - service: script.turn_on
+        target: { entity_id: script.tele_netflix }
+        data: { variables: { titre: "{{ casa_serie }}" } }

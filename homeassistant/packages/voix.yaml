@@ -1,4 +1,4 @@
-# La musique baisse pendant qu'un Voice PE écoute.
+# La musique et la télé baissent pendant qu'un Voice PE écoute.
 #
 # POURQUOI. Au salon, la WiiM joue à côté du micro. « OK Nabu » est entendu
 # — le mot d'appel est reconnu dans l'appareil, qui s'en sort —, mais la
@@ -13,6 +13,8 @@
 # a changé le volume ou arrêté la musique — une ambiance, « tout éteindre »,
 # « moins fort » —, l'enceinte n'est pas remontée : on ne remonte que si le
 # volume est encore celui qu'on avait posé.
+#
+# Au salon, la télé baisse de la même façon (23 décembre 2026).
 #
 # L'enceinte d'un satellite est celle de packages/musique.yaml : la WiiM du
 # salon pour le Voice PE du salon, celle de la chambre pour l'autre.
@@ -35,16 +37,28 @@ automation:
         to: listening
     action:
       - variables:
-          enceinte: >-
-            {{ {'assist_satellite.home_assistant_voice_0b083d_satellite_assist': 'media_player.ma_salon'}
-               .get(trigger.entity_id, 'media_player.ma_chambre') }}
-          avant: "{{ state_attr(enceinte, 'volume_level') | float(0) }}"
-          pendant: "{{ (avant * 0.25) | round(2) }}"
+          # Ce qui s'entend dans la pièce du satellite : son enceinte, et la
+          # télé au salon (23 décembre 2026). Ne reste que ce qui joue.
+          lecteurs: >-
+            {%- set salon = trigger.entity_id == 'assist_satellite.home_assistant_voice_0b083d_satellite_assist' -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for e in (['media_player.ma_salon', 'media_player.lg_webos_tv_oled77c6elb_cvsqljp'] if salon else ['media_player.ma_chambre']) -%}
+              {%- set v = state_attr(e, 'volume_level') | float(0) -%}
+              {#- La télé est « on » quand l'application ne dit pas si elle joue. -#}
+              {%- if v > 0.02 and states(e) in ['playing', 'on'] -%}
+                {%- set ns.l = ns.l + [{'id': e, 'avant': v, 'pendant': (v * 0.25) | round(2)}] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
       - condition: template
-        value_template: "{{ is_state(enceinte, 'playing') and avant > 0.02 }}"
-      - service: media_player.volume_set
-        target: { entity_id: "{{ enceinte }}" }
-        data: { volume_level: "{{ pendant }}" }
+        value_template: "{{ lecteurs | count > 0 }}"
+      - repeat:
+          for_each: "{{ lecteurs }}"
+          sequence:
+            - service: media_player.volume_set
+              target: { entity_id: "{{ repeat.item.id }}" }
+              data: { volume_level: "{{ repeat.item.pendant }}" }
+              continue_on_error: true
       # Jusqu'à la fin de l'échange : écoute, réflexion, réponse, puis idle.
       # 30 s au plus, au cas où le satellite resterait coincé. Un gabarit,
       # pas un déclencheur d'état : celui-ci n'accepte pas d'entity_id
@@ -52,8 +66,12 @@ automation:
       # (« is neither a valid entity ID nor a valid UUID », 15 décembre 2026).
       - wait_template: "{{ is_state(trigger.entity_id, 'idle') }}"
         timeout: "00:00:30"
-      - condition: template
-        value_template: "{{ (state_attr(enceinte, 'volume_level') | float(0) - pendant) | abs < 0.03 }}"
-      - service: media_player.volume_set
-        target: { entity_id: "{{ enceinte }}" }
-        data: { volume_level: "{{ avant }}" }
+      - repeat:
+          for_each: "{{ lecteurs }}"
+          sequence:
+            - if: "{{ (state_attr(repeat.item.id, 'volume_level') | float(0) - repeat.item.pendant) | abs < 0.03 }}"
+              then:
+                - service: media_player.volume_set
+                  target: { entity_id: "{{ repeat.item.id }}" }
+                  data: { volume_level: "{{ repeat.item.avant }}" }
+                  continue_on_error: true

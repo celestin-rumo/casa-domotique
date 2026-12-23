@@ -685,14 +685,16 @@ expansion_rules:
   # cuisine » : « éteins cuisine » au salon le 21 décembre 2026, 21 h 04.
   # « Et ça en musique », « Étape musique » : « éteins musique » dans la
   # chambre, le 22 à 7 h 01.
-  eteins: "(éteins|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
+  # « Étant chambre » : « éteins chambre », le 23 à 7 h 41.
+  eteins: "(éteins|étant|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
   # cuisine ». « Allule musique » : le 16 au matin. « Allez cuisine » :
   # « allume cuisine » au salon, le 16 à 15 h 55 ; « A le cuisine » le 18
   # à 7 h 36. « Annu salon » : « allume salon » au salon, le 22 à 22 h 49.
-  allume: "(allume|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
+  # « Un lieu chambre » : « allume chambre », le 23 à 7 h 53.
+  allume: "(allume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.

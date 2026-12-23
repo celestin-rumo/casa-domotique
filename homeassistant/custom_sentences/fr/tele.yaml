@@ -1,0 +1,85 @@
+# La télé à la voix. Les intents sont traités par packages/tele.yaml.
+language: "fr"
+
+intents:
+  # « Éteintez-les », « Éteinte TV », « Éteint lactée » : ce que Kroko écrit
+  # pour « éteins télé », « éteins TV », « éteins la TV » (piper, 23 décembre
+  # 2026). <eteins>, <allume> et <mets> viennent de lumieres.yaml.
+  TeleEteindre:
+    data:
+      - sentences:
+          - "(<eteins>|éteinte|éteintes) [la] <tele>"
+          - "(<eteins>|éteinte) (lactée|netflix)"
+          - "(éteintez-les|éteintez les|éteins-les|éteint-les)"
+
+  # Mettre en pause. « Arrête » et « stop » aussi : seul « éteins » éteint la
+  # télé. casa_tele est posé quand elle est nommée ; « pause » tout court vise
+  # ce qui joue, télé ou musique (packages/tele.yaml).
+  TelePause:
+    data:
+      - sentences:
+          # « Mes pauses » : « mets pause » par piper (23 décembre 2026).
+          - "[(<mets>|fais|faire)] [(en|sur|la|une)] (pause|pauses)"
+      - sentences:
+          - "[(<mets>|fais|faire)] [(en|sur|la|une)] pause [(à|sur|de)] <ecran>"
+          - "(<mets>|fais) <ecran> (en|sur) pause"
+          - "(arrête|arrete|arrêter|stop|stoppe|stopper) <ecran>"
+          - "<ecran> (pause|stop)"
+        slots:
+          casa_tele: "oui"
+
+  # « Lance Netflix » est dans OuvrirNetflix, qui reprend aussi une pause.
+  TeleReprendre:
+    data:
+      - sentences:
+          - "(continue|continuer|continu|continues|reprends|reprend|reprendre|start|play)"
+          - "(enlève|enlever|fin de) [la] pause"
+      - sentences:
+          - "(continue|continuer|continu|continues|reprends|reprend|reprendre|relance|start|play) <ecran>"
+          - "(lance|lancer) (la série|le film|l'épisode)"
+        slots:
+          casa_tele: "oui"
+
+  TeleAllumer:
+    data:
+      - sentences:
+          - "(<allume>|<mets>|lance|lancer) [la] <tele>"
+
+  OuvrirNetflix:
+    data:
+      - sentences:
+          - "[(<allume>|<mets>|lance|lancer|ouvre|ouvrir)] {casa_netflix} [(sur|à) [la] <tele>]"
+
+  RegarderFilm:
+    data:
+      - sentences:
+          - "[un] film"
+          - "(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder) (un|le|des) (film|films)"
+          - "(<mets>|lance|lancer) un film"
+
+  RegarderSerie:
+    data:
+      - sentences:
+          - "[(<mets>|<allume>|lance|lancer|joue)] [la série] {casa_serie}"
+          - "(je|on) (regarde|regarder|va regarder|vais regarder|veux regarder|veut regarder|aimerais regarder) [la série] {casa_serie}"
+
+expansion_rules:
+  ecran: "([la] <tele>|{casa_netflix}|la série|le film|l'épisode)"
+  tele: "(télé|tele|télés|tv|t v|télévision|téléviseur)"
+
+lists:
+  casa_netflix:
+    values:
+      # « Manetflix » : « mets Netflix » par piper (23 décembre 2026).
+      - in: "(netflix|netflic|netflics|net flix|netflixe|manetflix)"
+        out: "netflix"
+  # in : ce que Kroko écrit ; out : le numéro du titre, netflix.com/title/<numéro>.
+  casa_serie:
+    values:
+      # The Vampire Diaries. Kroko ne connaît pas ce titre anglais : « Vampire
+      # diarry », « vampire diarrh », « Tovir Diarry » par piper (23 décembre
+      # 2026). « Vampire » seul suffit donc.
+      - in: "[(the|de|le|les)] (vampire|vampires) [(diaries|diary|diarie|diarry|diarri|diarrh|diarrhée|dairies|daries|dairi)]"
+        out: "70143860"
+      - in: "tovir (diarry|diary|diaries)"
+        out: "70143860"
