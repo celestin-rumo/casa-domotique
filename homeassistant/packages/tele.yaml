@@ -60,6 +60,54 @@ script:
         target: { entity_id: media_player.oled77c6elb_cvsqljp2480 }
         continue_on_error: true
 
+  # Quitter l'écran noir ou l'économiseur, où la télé se met après quelques
+  # minutes de pause (« Pour rallumer l'écran, appuyez sur n'importe quel
+  # bouton », 23 décembre 2026). turnOnScreen est refusé si l'écran n'est pas
+  # noir : sans gravité. La flèche haut sort de l'économiseur sans rien lancer.
+  tele_reveil_ecran:
+    alias: Télé · rallumer l'écran
+    icon: mdi:monitor-shimmer
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - service: webostv.command
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          command: com.webos.service.tvpower/power/turnOnScreen
+        continue_on_error: true
+      - service: webostv.button
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          button: UP
+        continue_on_error: true
+
+  # Reprendre la vidéo. Après 3 minutes de pause, Netflix la décharge : la télé
+  # passe de « paused » à « idle », et l'ordre lecture peut rester sans effet.
+  # OK n'est donc envoyé que si rien ne joue après lui.
+  tele_reprendre:
+    alias: Télé · reprendre
+    icon: mdi:play
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - if: "{{ not is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'paused') }}"
+        then:
+          - service: script.tele_reveil_ecran
+          - delay: { seconds: 2 }
+      - service: media_player.media_play
+        target: { entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp }
+        continue_on_error: true
+      - wait_template: "{{ is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'playing') }}"
+        timeout: "00:00:05"
+      - condition: template
+        value_template: >-
+          {{ is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'idle')
+             and is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix') }}
+      - service: webostv.button
+        data:
+          entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
+          button: ENTER
+
   # Ouvrir Netflix, sur un titre s'il est donné, en allumant la télé au besoin.
   tele_netflix:
     alias: Télé · Netflix
@@ -81,6 +129,10 @@ script:
             continue_on_timeout: false
           # webOS répond avant que le Wi-Fi et les applications soient prêts.
           - delay: { seconds: 4 }
+        else:
+          - if: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') not in ['playing', 'paused'] }}"
+            then:
+              - service: script.tele_reveil_ecran
       - service: webostv.command
         data:
           entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp
@@ -237,6 +289,11 @@ automation:
 intent_script:
   TeleAllumer:
     action:
+      # Déjà allumée, écran noir : le rallumer.
+      - if: "{{ is_state('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'idle') }}"
+        then:
+          - service: script.turn_on
+            target: { entity_id: script.tele_reveil_ecran }
       - service: script.turn_on
         target: { entity_id: script.tele_allumer }
 
@@ -256,10 +313,10 @@ intent_script:
           etat: "{{ states('media_player.lg_webos_tv_oled77c6elb_cvsqljp') }}"
           ouvert: "{{ is_state_attr('media_player.lg_webos_tv_oled77c6elb_cvsqljp', 'source', 'Netflix') }}"
       - choose:
-          - conditions: "{{ ouvert and etat == 'paused' }}"
+          - conditions: "{{ ouvert and etat in ['paused', 'idle'] }}"
             sequence:
-              - service: media_player.media_play
-                target: { entity_id: media_player.lg_webos_tv_oled77c6elb_cvsqljp }
+              - service: script.turn_on
+                target: { entity_id: script.tele_reprendre }
           - conditions: "{{ ouvert and etat == 'playing' }}"
             sequence: []
         default:
@@ -307,13 +364,20 @@ intent_script:
             {%- set son = 'media_player.ma_salon' if salon else 'media_player.ma_chambre' -%}
             {%- if casa_tele is defined -%}{{ tv }}
             {%- elif salon and is_state(tv, 'paused') -%}{{ tv }}
+            {#- « idle » : en pause depuis plus de 3 minutes (tele_reprendre). -#}
+            {%- elif salon and is_state(tv, 'idle') and is_state_attr(tv, 'source', 'Netflix') -%}{{ tv }}
             {%- elif is_state(son, 'paused') -%}{{ son }}
             {%- elif is_state(tv, 'paused') -%}{{ tv }}
             {%- else -%}{{ son }}
             {%- endif -%}
-      - service: media_player.media_play
-        target: { entity_id: "{{ cible }}" }
-        continue_on_error: true
+      - if: "{{ cible == 'media_player.lg_webos_tv_oled77c6elb_cvsqljp' }}"
+        then:
+          - service: script.turn_on
+            target: { entity_id: script.tele_reprendre }
+        else:
+          - service: media_player.media_play
+            target: { entity_id: "{{ cible }}" }
+            continue_on_error: true
 
   AmbianceFilm:
     action:

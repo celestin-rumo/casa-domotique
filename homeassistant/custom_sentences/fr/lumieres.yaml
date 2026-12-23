@@ -706,7 +706,7 @@ expansion_rules:
   # « Alume salon », un seul l, le 23 à 17 h 27.
   # « Allez une chambre », « À l'une chambre », « A l'hum telle aide »
   # (« allume télé », le 23 à 17 h 36).
-  allume: "(allume|allez une|aller|aller une|à une|à l'une|à l’une|a l'une|a l’une|a l'hum|a l’hum|à l'hum|à l’hum|alum|alume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
+  allume: "(allume|allez une|allez nous|aller|aller une|à une|à l'une|à l’une|a l'une|a l’une|a l'hum|a l’hum|à l'hum|à l’hum|alum|alume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.

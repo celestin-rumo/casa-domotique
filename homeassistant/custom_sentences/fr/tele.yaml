@@ -68,7 +68,7 @@ intents:
       - sentences:
           - "(<allume>|<mets>|lance|lancer) [(la|une|ma)] <tele>"
           # « Alllume tel », « A l'hum telle aide » (23 décembre 2026).
-          - "(<allume>|lance|lancer) (tel|telle|telle aide|tel est|t'es laid|t’es laid|télès)"
+          - "(<allume>|lance|lancer) (tel|telle|telle aide|tel est|t'es laid|t’es laid|tes lait|tes laits|télès)"
 
   OuvrirNetflix:
     data:
