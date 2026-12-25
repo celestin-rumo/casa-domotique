@@ -289,8 +289,8 @@ intents:
     data:
       - sentences:
           - "[les|la] (lumières|luminosité) [à] <casa_luminosite>"
-          # De 1 à 10 partout (25 décembre 2026) : « mets la luminosité à 5 »,
-          # « luminosité cuisine 5 », « cuisine 5 », « luminosité partout 3 ».
+          # Partout (25 décembre 2026) : « mets la luminosité à 50 »,
+          # « luminosité cuisine 50 », « cuisine 50 », « luminosité partout 30 ».
           - "(<mets>|règle|régler) [la] luminosité [à] <casa_luminosite>"
           - "[(<mets>|règle|régler)] [la] luminosité [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece} [à] <casa_luminosite>"
           - "[(<mets>|règle|régler)] [la] luminosité [à] <casa_luminosite> [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
@@ -588,23 +588,22 @@ lists:
       to: 100
       step: 5
 
-  # L'échelle de 1 à 10, demandée le 30 novembre 2026 : « luminosité 3 »,
-  # c'est 30 %. Le multiplicateur rend directement le pourcentage, dans le
-  # même slot casa_pourcent : les scripts n'y voient pas de différence.
-  casa_niveau:
+  # Luminosité : le nombre dit est le pourcentage, de 1 à 100 (25 décembre
+  # 2026). Avant, 1 à 10 étaient des niveaux (« luminosité 3 » = 30 %).
+  casa_sur_cent:
     range:
       type: number
       from: 1
-      to: 10
-      multiplier: 10
-  # Sans le mot « pourcent », 5 et 10 sont des niveaux (50 et 100 %). Le
-  # pourcentage nu commence donc à 15, pour qu'aucun nombre n'ait deux sens.
-  casa_pourcent_haut:
-    range:
-      type: number
-      from: 15
       to: 100
-      step: 5
+  # Les nombres que Kroko écrit mal : « Luminosité vain » pour vingt (piper, 25
+  # décembre 2026), et « quatre-vingt » sans s, que hassil ne lit pas. Sert
+  # aussi au volume (volume.yaml).
+  casa_nombre_ecrit:
+    values:
+      - in: "(vain|vin|vins|vingts)"
+        out: 20
+      - in: "(quatre-vingt|quatre vingt|quatre vingts)"
+        out: 80
 
   # out en français, comme casa_couleur : Speech-to-Phrase transcrit la
   # valeur de sortie, et Home Assistant la relit comme une phrase.
@@ -678,12 +677,10 @@ lists:
       from: 0
       to: 360
 
-# Une luminosité dite : « 30 pourcent », « 30 » ou un niveau « 3 ». Avec
-# « pourcent », toujours un pourcentage (« dix pourcent » = 10 %) ; sans,
-# de 1 à 10 c'est un niveau, au-delà un pourcentage.
+# Une luminosité dite : « 30 pourcent » ou « 30 », toujours un pourcentage.
 expansion_rules:
   # « 10% » : Whisper écrit le signe, pas le mot.
-  casa_luminosite: "({casa_pourcent} (pourcent|pour cent|%)|{casa_niveau:casa_pourcent}|{casa_pourcent_haut:casa_pourcent})"
+  casa_luminosite: "({casa_sur_cent:casa_pourcent}|{casa_nombre_ecrit:casa_pourcent}) [(pourcent|pour cent|%)]"
   # Ce que Whisper écrit pour les verbes courts, relevé au micro le 14
   # décembre 2026 : « Mais lampes froid », « Mes lumières roses », « Est un
   # bandeau », « Était un bandeau », « Éteint bandeau », « Allu, Blanc ». Des

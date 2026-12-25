@@ -1,7 +1,7 @@
 # Le volume à la voix (demandé le 25 décembre 2026). Les phrases sont dans
 # custom_sentences/fr/volume.yaml.
 #
-# - « Volume 2 » : 20 %. De 1 à 10, 10 est le maximum de l'enceinte.
+# - « Volume 20 » : 20 %. De 1 à 100.
 # - « Baisse volume », « augmente volume » : 10 points de moins, de plus.
 #
 # QUI CHANGE. L'enceinte de la pièce du satellite, comme pour la musique
@@ -51,10 +51,10 @@ script:
                 plafond: >-
                   {%- set m = states('input_number.volume_max') | float(0) -%}
                   {{ m if m > 0 and 'media_player.ma_' in repeat.item else 100 }}
-                # 2 % au moins : à 0, la musique jouerait sans qu'on le sache.
+                # Un pas s'arrête à 2 % : à 0, la musique jouerait sans qu'on le sache.
                 voulu: >-
                   {%- set v = niveau | float(0) if niveau | default(0) | float(0) > 0 else avant | float(0) + pas | default(0) | float(0) -%}
-                  {{ [[v, 2] | max, plafond | float(100)] | min | round(0) }}
+                  {{ [[v, 1 if niveau | default(0) | float(0) > 0 else 2] | max, plafond | float(100)] | min | round(0) }}
             - if: "{{ en_ecoute }}"
               then:
                 - service: input_number.set_value
@@ -67,7 +67,7 @@ script:
                   continue_on_error: true
 
 intent_script:
-  # casa_volume (1 à 10) ou casa_pas (-10, 10), jamais les deux.
+  # casa_volume (1 à 100) ou casa_pas (-10, 10), jamais les deux.
   ReglerVolume:
     action:
       - variables:
@@ -89,7 +89,7 @@ intent_script:
           - service: script.volume_regler
             data:
               lecteurs: "{{ lecteurs }}"
-              niveau: "{{ casa_volume | default(0) | int(0) * 10 }}"
+              niveau: "{{ casa_volume | default(0) | int(0) }}"
               pas: "{{ casa_pas | default(0) | int(0) }}"
     # Muet quand le son change à l'oreille ; sinon, le dire.
     speech:

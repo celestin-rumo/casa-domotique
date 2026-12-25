@@ -585,6 +585,8 @@ intent_script:
                 lampe: ""
                 piece: "{{ piece }}"
                 cuisine: "{{ avec_cuisine }}"
+                # Un nombre dit est un choix : pas de plancher à 7 %.
+                plancher: 1
         else:
           - service: light.turn_on
             target: { entity_id: "{{ lampes }}" }

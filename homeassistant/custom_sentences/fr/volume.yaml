@@ -1,4 +1,4 @@
-# Le volume à la voix, de 1 à 10 ou par pas de 10 %. L'intent est traité par
+# Le volume à la voix, de 1 à 100 ou par pas de 10 %. L'intent est traité par
 # packages/volume.yaml. <mets> et casa_piece viennent de lumieres.yaml, <tele>
 # de tele.yaml.
 language: "fr"
@@ -6,18 +6,13 @@ language: "fr"
 intents:
   ReglerVolume:
     data:
-      # « Volume 2 », « mets le volume à 2 », « volume 5 chambre ».
+      # « Volume 20 », « mets le volume à 20 », « volume 50 chambre ».
       - sentences:
-          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(à|a)] {casa_volume} [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
-          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(dans|à|au|de|du)] [la|le|l'] {casa_piece} [(à|a)] {casa_volume}"
-      # « Volument » : « volume un » par piper (25 décembre 2026).
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(à|a)] <volume_nombre> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(dans|à|au|de|du)] [la|le|l'] {casa_piece} [(à|a)] <volume_nombre>"
       - sentences:
-          - "volument"
-        slots:
-          casa_volume: 1
-      - sentences:
-          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(à|a)] {casa_volume} [(sur|à|de)] [la] <tele>"
-          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(sur|à|de)] [la] <tele> [(à|a)] {casa_volume}"
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(à|a)] <volume_nombre> [(sur|à|de)] [la] <tele>"
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(sur|à|de)] [la] <tele> [(à|a)] <volume_nombre>"
         slots:
           casa_tele: "oui"
 
@@ -46,6 +41,7 @@ intents:
           casa_tele: "oui"
 
 expansion_rules:
+  volume_nombre: "({casa_volume}|{casa_nombre_ecrit:casa_volume}) [(pourcent|pour cent|%)]"
   # « Baisse volemeuse » : « baisse volume » au salon (25 décembre 2026).
   volume_mot: "(volume|volumes|volemeuse|volumeuse|son)"
   volume_verbe: "(règle|régler|baisse|baisser|monte|monter|augmente|augmenter|diminue|diminuer)"
@@ -58,4 +54,4 @@ lists:
     range:
       type: number
       from: 1
-      to: 10
+      to: 100
