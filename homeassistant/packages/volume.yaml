@@ -1,0 +1,105 @@
+# Le volume à la voix (demandé le 25 décembre 2026). Les phrases sont dans
+# custom_sentences/fr/volume.yaml.
+#
+# - « Volume 2 » : 20 %. De 1 à 10, 10 est le maximum de l'enceinte.
+# - « Baisse volume », « augmente volume » : 10 points de moins, de plus.
+#
+# QUI CHANGE. L'enceinte de la pièce du satellite, comme pour la musique
+# (packages/musique.yaml), ou celle de la pièce dite. Au salon, si la musique
+# ne joue pas et que la télé est allumée, c'est la télé.
+#
+# PENDANT L'ÉCOUTE, le son est déjà baissé au quart (packages/voix.yaml) : le
+# volume lu à ce moment n'est pas le vrai. voix.yaml garde donc le vrai dans
+# les volume_retour_*, et y revient à la fin. L'ordre écrit là, et c'est le
+# retour qui applique le nouveau volume, sans à-coup.
+input_number:
+  # initial: 0, pour qu'un redémarrage en pleine écoute ne laisse rien traîner.
+  volume_retour_salon:
+    { name: Voix · volume à rendre au salon, min: 0, max: 100, step: 1, initial: 0, unit_of_measurement: "%", mode: box }
+  volume_retour_chambre:
+    { name: Voix · volume à rendre à la chambre, min: 0, max: 100, step: 1, initial: 0, unit_of_measurement: "%", mode: box }
+  volume_retour_tele:
+    { name: Voix · volume à rendre à la télé, min: 0, max: 100, step: 1, initial: 0, unit_of_measurement: "%", mode: box }
+
+script:
+  volume_regler:
+    alias: Son · régler le volume
+    icon: mdi:volume-medium
+    mode: queued
+    fields:
+      lecteurs:
+        description: Les media_player visés
+        example: "['media_player.ma_salon']"
+      niveau:
+        description: Le volume voulu en pourcent, 0 pour utiliser le pas
+        example: 20
+      pas:
+        description: De combien de points changer, sans niveau
+        example: -10
+    sequence:
+      - repeat:
+          for_each: "{{ lecteurs }}"
+          sequence:
+            - variables:
+                retour: >-
+                  {{ {'media_player.ma_salon': 'input_number.volume_retour_salon',
+                      'media_player.ma_chambre': 'input_number.volume_retour_chambre'}.get(repeat.item, 'input_number.volume_retour_tele') }}
+                en_ecoute: >-
+                  {{ states(retour) | float(0) > 0
+                     and state_attr('automation.voix_la_musique_baisse_pendant_l_ecoute', 'current') | int(0) > 0 }}
+                avant: "{{ states(retour) | float(0) if en_ecoute else state_attr(repeat.item, 'volume_level') | float(0) * 100 }}"
+                plafond: >-
+                  {%- set m = states('input_number.volume_max') | float(0) -%}
+                  {{ m if m > 0 and 'media_player.ma_' in repeat.item else 100 }}
+                # 2 % au moins : à 0, la musique jouerait sans qu'on le sache.
+                voulu: >-
+                  {%- set v = niveau | float(0) if niveau | default(0) | float(0) > 0 else avant | float(0) + pas | default(0) | float(0) -%}
+                  {{ [[v, 2] | max, plafond | float(100)] | min | round(0) }}
+            - if: "{{ en_ecoute }}"
+              then:
+                - service: input_number.set_value
+                  target: { entity_id: "{{ retour }}" }
+                  data: { value: "{{ voulu }}" }
+              else:
+                - service: media_player.volume_set
+                  target: { entity_id: "{{ repeat.item }}" }
+                  data: { volume_level: "{{ (voulu | float(0) / 100) | round(2) }}" }
+                  continue_on_error: true
+
+intent_script:
+  # casa_volume (1 à 10) ou casa_pas (-10, 10), jamais les deux.
+  ReglerVolume:
+    action:
+      - variables:
+          lecteurs: >-
+            {%- set tv = 'media_player.lg_webos_tv_oled77c6elb_cvsqljp' -%}
+            {%- set t = {'salon': ['media_player.ma_salon'], 'cuisine': ['media_player.ma_salon'], 'chambre': ['media_player.ma_chambre'], 'maison': ['media_player.ma_chambre', 'media_player.ma_salon']} -%}
+            {%- set p = casa_piece | default('') -%}
+            {%- set salon = preferred_area_id | default('') in ['living_room', 'kitchen'] -%}
+            {%- set musique = is_state('media_player.ma_salon', 'playing') and state_attr('media_player.ma_salon', 'volume_level') | float(0) > 0 -%}
+            {%- if casa_tele is defined -%}{%- set l = [tv] -%}
+            {%- elif p -%}{%- set l = t.get(p, []) -%}
+            {%- elif not salon -%}{%- set l = ['media_player.ma_chambre'] -%}
+            {%- elif not musique and states(tv) in ['playing', 'paused', 'on'] -%}{%- set l = [tv] -%}
+            {%- else -%}{%- set l = ['media_player.ma_salon'] -%}
+            {%- endif -%}
+            {{ l | reject('is_state', ['unknown', 'unavailable', 'off']) | list }}
+      - if: "{{ lecteurs | count > 0 }}"
+        then:
+          - service: script.volume_regler
+            data:
+              lecteurs: "{{ lecteurs }}"
+              niveau: "{{ casa_volume | default(0) | int(0) * 10 }}"
+              pas: "{{ casa_pas | default(0) | int(0) }}"
+    # Muet quand le son change à l'oreille ; sinon, le dire.
+    speech:
+      text: >-
+        {%- set tv = 'media_player.lg_webos_tv_oled77c6elb_cvsqljp' -%}
+        {%- set p = casa_piece | default('') -%}
+        {%- if casa_tele is defined and states(tv) in ['off', 'unknown', 'unavailable'] -%}
+          La télé est éteinte.
+        {%- elif p and p not in ['salon', 'cuisine', 'chambre', 'maison'] -%}
+          Pas d'enceinte {{ ('au ' if p in ['bureau', 'couloir'] else 'dans la ') ~ p }}.
+        {%- elif ['media_player.ma_salon', 'media_player.ma_chambre', tv] | select('is_state', 'playing') | list | count == 0 -%}
+          {{ 'Volume ' ~ (casa_volume | int) ~ '.' if casa_volume is defined else "C'est fait." }}
+        {%- endif -%}

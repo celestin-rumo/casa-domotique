@@ -70,7 +70,7 @@ intents:
           - "(éclaire|éclairer) plus"
           - "(augmente|augmenter|monte|monter) {casa_lampe} [la] (luminosité|lumière)"
           - "(augmente|augmenter|monte|monter) [la] (luminosité|lumière) (de|du|de la|des) {casa_lampe}"
-          - "(augmente|augmenter|monte|monter) {casa_lampe}"
+          - "(augmente|augmenter|monte|monter) [le] {casa_lampe}"
           - "{casa_lampe} plus [fort]"
           # Dans une pièce nommée : « augmente luminosité cuisine »,
           # « monte la lumière du salon ».
@@ -84,7 +84,7 @@ intents:
           - "(éclaire|éclairer) moins"
           - "(baisse|baisser|diminue|diminuer|réduis|réduire) {casa_lampe} [la] (luminosité|lumière)"
           - "(baisse|baisser|diminue|diminuer|réduis|réduire) [la] (luminosité|lumière) (de|du|de la|des) {casa_lampe}"
-          - "(baisse|baisser|diminue|diminuer|réduis|réduire) {casa_lampe}"
+          - "(baisse|baisser|diminue|diminuer|réduis|réduire) [le] {casa_lampe}"
           - "{casa_lampe} moins [fort]"
           - "(baisse|baisser|diminue|diminuer|réduis|réduire) [la] (luminosité|lumière) [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
@@ -154,6 +154,7 @@ intents:
           - "<mets> [le|la|l'] {casa_lampe} [à] <casa_luminosite>"
           # « bandeau cent », « lampes à cinquante pourcent ».
           - "[le|la|l'] {casa_lampe} [à] <casa_luminosite>"
+          - "[(<mets>|règle|régler)] [la] luminosité [de|du|de la|des] [le|la|l'] {casa_lampe} [à] <casa_luminosite>"
       # « Bandeau à fond » : cent, sans le dire. La valeur est fixée ici, et
       # arrive au script comme si elle avait été dite.
       - sentences:
@@ -288,6 +289,12 @@ intents:
     data:
       - sentences:
           - "[les|la] (lumières|luminosité) [à] <casa_luminosite>"
+          # De 1 à 10 partout (25 décembre 2026) : « mets la luminosité à 5 »,
+          # « luminosité cuisine 5 », « cuisine 5 », « luminosité partout 3 ».
+          - "(<mets>|règle|régler) [la] luminosité [à] <casa_luminosite>"
+          - "[(<mets>|règle|régler)] [la] luminosité [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece} [à] <casa_luminosite>"
+          - "[(<mets>|règle|régler)] [la] luminosité [à] <casa_luminosite> [de|du|de la|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
+          - "[<mets>] [la|le] {casa_piece} [à] <casa_luminosite>"
       - sentences:
           - "[les|la] (lumières|luminosité) (à fond|au maximum|maximum|max)"
         slots:
@@ -452,7 +459,7 @@ lists:
         out: "salon"
       # « Est un musique charnier » : « éteins musique chambre » dans la
       # chambre (22 décembre 2026).
-      - in: "(chambre|charnier)"
+      - in: "(chambre|chambres|charnier)"
         out: "chambre"
       - in: "(salle de bain|salle de bains|bain)"
         out: "salle de bain"

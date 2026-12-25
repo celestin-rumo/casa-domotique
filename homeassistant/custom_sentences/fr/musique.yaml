@@ -73,7 +73,7 @@ intents:
           # « Prochaine chanson », « mets la prochaine », « la prochaine »
           # (16 décembre 2026).
           - "[(<mets>|passe|lance)] [la|le] (prochaine|prochain) [(chanson|morceau|titre|musique|music)] [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
-          - "(skip|zappe|zap|suivante|next) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(skip|zappe|zap|suivante|next|nexte|next (chanson|musique|song)) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
 
   # « Qu'est-ce qui joue ? » : le titre et l'artiste, packages/musique.yaml.
   QuiJoue:

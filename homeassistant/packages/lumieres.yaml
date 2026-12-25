@@ -364,7 +364,8 @@ intent_script:
         target: { entity_id: script.lumiere_pas }
         data:
           variables:
-            pas: 15
+            # 10 comme pour le volume (25 décembre 2026) ; 15 avant.
+            pas: 10
             lampe: "{{ casa_lampe | default('') }}"
             # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
             # salon que quand c'est le satellite qui donne la pièce.
@@ -378,7 +379,7 @@ intent_script:
         target: { entity_id: script.lumiere_pas }
         data:
           variables:
-            pas: -15
+            pas: -10
             lampe: "{{ casa_lampe | default('') }}"
             # Une pièce nommée est elle seule ; la cuisine ne s'ajoute au
             # salon que quand c'est le satellite qui donne la pièce.
@@ -558,9 +559,14 @@ intent_script:
   LumiereNiveau:
     action:
       - variables:
-          piece: "{{ preferred_area_id | default('bedroom') }}"
+          # Une pièce nommée est elle seule, sans la cuisine ; « partout » vaut
+          # « maison », toutes les lampes.
+          piece: >-
+            {{ {'cuisine': 'kitchen', 'salon': 'living_room', 'chambre': 'bedroom', 'salle de bain': 'salle_de_bain_principale', 'douche': 'douche', 'bureau': 'bureau', 'couloir': 'couloir', 'maison': 'maison'}.get(casa_piece | default(''), preferred_area_id | default('bedroom')) }}
+          avec_cuisine: "{{ casa_piece is not defined }}"
           lampes: >-
-            {{ (area_entities(piece) + (area_entities('kitchen') if (piece) == 'living_room' else [])) | select('match', 'light[.]')
+            {{ (states.light | rejectattr('attributes.entity_id', 'defined') | map(attribute='entity_id') | list if piece == 'maison' else
+                area_entities(piece) + (area_entities('kitchen') if piece == 'living_room' and avec_cuisine else [])) | select('match', 'light[.]')
                | reject('search', '_led_ring$') | select('has_value') | list }}
           niveau: "{{ casa_pourcent | default(100) | int(100) }}"
       # Une pièce sans lampe — le salon, tant qu'aucune n'y est rangée — ne
@@ -578,6 +584,7 @@ intent_script:
                 cible: "{{ niveau }}"
                 lampe: ""
                 piece: "{{ piece }}"
+                cuisine: "{{ avec_cuisine }}"
         else:
           - service: light.turn_on
             target: { entity_id: "{{ lampes }}" }

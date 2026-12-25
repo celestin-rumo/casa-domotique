@@ -11,7 +11,7 @@
 # descend au quart de son volume ; quand il a fini (retour à `idle`), elle
 # remonte où elle était. Si rien ne joue, rien ne bouge. Si l'ordre lui-même
 # a changé le volume ou arrêté la musique — une ambiance, « tout éteindre »,
-# « moins fort » —, l'enceinte n'est pas remontée : on ne remonte que si le
+# l'app —, l'enceinte n'est pas remontée : on ne remonte que si le
 # volume est encore celui qu'on avait posé.
 #
 # Au salon, la télé baisse de la même façon (23 décembre 2026).
@@ -45,8 +45,11 @@ automation:
             {%- for e in (['media_player.ma_salon', 'media_player.lg_webos_tv_oled77c6elb_cvsqljp'] if salon else ['media_player.ma_chambre']) -%}
               {%- set v = state_attr(e, 'volume_level') | float(0) -%}
               {#- La télé est « on » quand l'application ne dit pas si elle joue. -#}
-              {%- if v > 0.02 and states(e) in ['playing', 'on'] -%}
-                {%- set ns.l = ns.l + [{'id': e, 'avant': v, 'pendant': (v * 0.25) | round(2)}] -%}
+              {%- set r = {'media_player.ma_salon': 'input_number.volume_retour_salon', 'media_player.ma_chambre': 'input_number.volume_retour_chambre'}.get(e, 'input_number.volume_retour_tele') -%}
+              {#- Déjà baissé par une écoute en cours : elle le remontera. -#}
+              {%- set occupe = states(r) | float(0) > 0 and this.attributes.current | default(0) | int(0) > 0 -%}
+              {%- if v > 0.02 and states(e) in ['playing', 'on'] and not occupe -%}
+                {%- set ns.l = ns.l + [{'id': e, 'retour': r, 'avant': (v * 100) | round(0) | int, 'pendant': (v * 0.25) | round(2)}] -%}
               {%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
@@ -55,6 +58,12 @@ automation:
       - repeat:
           for_each: "{{ lecteurs }}"
           sequence:
+            # Le volume à rendre, que « volume 2 » ou « baisse volume »
+            # peuvent changer pendant l'écoute (packages/volume.yaml).
+            - service: input_number.set_value
+              target: { entity_id: "{{ repeat.item.retour }}" }
+              data: { value: "{{ repeat.item.avant }}" }
+              continue_on_error: true
             - service: media_player.volume_set
               target: { entity_id: "{{ repeat.item.id }}" }
               data: { volume_level: "{{ repeat.item.pendant }}" }
@@ -69,9 +78,17 @@ automation:
       - repeat:
           for_each: "{{ lecteurs }}"
           sequence:
-            - if: "{{ (state_attr(repeat.item.id, 'volume_level') | float(0) - repeat.item.pendant) | abs < 0.03 }}"
+            - variables:
+                rendre: "{{ states(repeat.item.retour) | float(repeat.item.avant) }}"
+            - service: input_number.set_value
+              target: { entity_id: "{{ repeat.item.retour }}" }
+              data: { value: 0 }
+              continue_on_error: true
+            - if: >-
+                {{ rendre | float(0) | round(0) != repeat.item.avant
+                   or (state_attr(repeat.item.id, 'volume_level') | float(0) - repeat.item.pendant) | abs < 0.03 }}
               then:
                 - service: media_player.volume_set
                   target: { entity_id: "{{ repeat.item.id }}" }
-                  data: { volume_level: "{{ repeat.item.avant }}" }
+                  data: { volume_level: "{{ (rendre | float(0) / 100) | round(2) }}" }
                   continue_on_error: true

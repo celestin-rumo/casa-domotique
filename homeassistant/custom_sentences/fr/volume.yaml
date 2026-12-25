@@ -1,0 +1,61 @@
+# Le volume à la voix, de 1 à 10 ou par pas de 10 %. L'intent est traité par
+# packages/volume.yaml. <mets> et casa_piece viennent de lumieres.yaml, <tele>
+# de tele.yaml.
+language: "fr"
+
+intents:
+  ReglerVolume:
+    data:
+      # « Volume 2 », « mets le volume à 2 », « volume 5 chambre ».
+      - sentences:
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(à|a)] {casa_volume} [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(dans|à|au|de|du)] [la|le|l'] {casa_piece} [(à|a)] {casa_volume}"
+      # « Volument » : « volume un » par piper (25 décembre 2026).
+      - sentences:
+          - "volument"
+        slots:
+          casa_volume: 1
+      - sentences:
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(à|a)] {casa_volume} [(sur|à|de)] [la] <tele>"
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [(sur|à|de)] [la] <tele> [(à|a)] {casa_volume}"
+        slots:
+          casa_tele: "oui"
+
+      - sentences:
+          - "<volume_baisse> [un peu] [le] <volume_mot> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(moins fort|<volume_mot> moins fort) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+        slots:
+          casa_pas: -10
+      - sentences:
+          - "<volume_baisse> [un peu] [le] <volume_mot> [(sur|à|de)] [la] <tele>"
+          - "<volume_baisse> [la] <tele>"
+        slots:
+          casa_pas: -10
+          casa_tele: "oui"
+
+      - sentences:
+          - "<volume_monte> [un peu] [le] <volume_mot> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "(plus fort|<volume_mot> plus fort) [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+        slots:
+          casa_pas: 10
+      - sentences:
+          - "<volume_monte> [un peu] [le] <volume_mot> [(sur|à|de)] [la] <tele>"
+          - "<volume_monte> [la] <tele>"
+        slots:
+          casa_pas: 10
+          casa_tele: "oui"
+
+expansion_rules:
+  # « Baisse volemeuse » : « baisse volume » au salon (25 décembre 2026).
+  volume_mot: "(volume|volumes|volemeuse|volumeuse|son)"
+  volume_verbe: "(règle|régler|baisse|baisser|monte|monter|augmente|augmenter|diminue|diminuer)"
+  # « Base volume » : « baisse volume » par piper (25 décembre 2026).
+  volume_baisse: "(baisse|baisser|baissé|baissez|base|basse|besse|diminue|diminuer|réduis|réduire)"
+  volume_monte: "(augmente|augmenter|augmentez|monte|monter|montez)"
+
+lists:
+  casa_volume:
+    range:
+      type: number
+      from: 1
+      to: 10
