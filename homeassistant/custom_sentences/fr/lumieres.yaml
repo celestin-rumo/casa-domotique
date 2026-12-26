@@ -314,7 +314,7 @@ intents:
       # parle. Ne plus compter sur l'ordre intégré, qui ne connaît « bandeau »
       # que par un alias du registre.
       - sentences:
-          - "<eteins> [le|la|l'] {casa_lampe_nom:casa_lampe}"
+          - "(<eteins>|arrête|arrêter|arrete) [le|la|l'] {casa_lampe_nom:casa_lampe}"
         slots:
           casa_etat: "éteint"
       - sentences:
@@ -358,6 +358,7 @@ intents:
           # commande la cuisine (15 décembre 2026).
           - "<eteins> [la|le|les] {casa_piece}"
           - "<eteins> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
+          - "(arrête|arrêter|arrete) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} {casa_etat_off}"
           # « Lampe » au singulier, comme on le dit : « éteins lampe salon ».
           # Pas pour la chambre, où « lampe chambre » est la lampe de chevet
@@ -399,6 +400,9 @@ intents:
       - sentences:
           - "(<mets>|<allume>) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           - "[les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
+          # « Lampe cuisine bleu » (26 décembre 2026) ; pas la chambre, dont
+          # « lampe chambre » est la lampe de chevet.
+          - "[(<mets>|<allume>)] [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece} [en] {casa_couleur}"
           # La couleur avant la pièce : « lampe rose chambre ».
           - "[(mets|mettre|passe|passer|allume|allumer)] [les|la] (lampe|lampes|lumière|lumières) [en] {casa_couleur} [(dans|à|de|du|de la|dans la|dans le)] [la|le] {casa_piece}"
           # La pièce seule, puis la couleur : « couloir rose », « salon en
@@ -455,7 +459,7 @@ lists:
     values:
       # « Est un cuisinier » : « éteins cuisine » au salon (16 décembre 2026) ;
       # « Est un cuisiné » le 21.
-      - in: "(cuisine|cuisinier|cuisiné|cuisaine|cuisème)"
+      - in: "(cuisine|cuisines|cuisinier|cuisiné|cuisaine|cuisème)"
         out: "cuisine"
       - in: "salon"
         out: "salon"
@@ -502,11 +506,50 @@ lists:
         out: "lampe gauche"
       - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon])"
         out: "lampe droite"
+      # Une par une (26 décembre 2026) : « troisième LED cuisine », « 3e
+      # lumière cuisine », « lampe 3 cuisine », « cuisine numéro 3 ». Pas
+      # « lumière cuisine 3 », qui est une luminosité de 3 %.
+      - in: "((première|premier|1ère|1ere|1re|1er|1e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (un|une|1) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (un|une|1)|première|premier|1ère|1ere|1re|1er|1e))"
+        out: "première cuisine"
+      - in: "((deuxième|seconde|second|2ème|2eme|2e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (deux|2) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (deux|2)|deuxième|seconde|second|2ème|2eme|2e))"
+        out: "deuxième cuisine"
+      - in: "((troisième|3ème|3eme|3e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (trois|3) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (trois|3)|troisième|3ème|3eme|3e))"
+        out: "troisième cuisine"
+      - in: "((quatrième|4ème|4eme|4e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (quatre|4) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (quatre|4)|quatrième|4ème|4eme|4e))"
+        out: "quatrième cuisine"
+      - in: "((cinquième|5ème|5eme|5e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (cinq|5) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (cinq|5)|cinquième|5ème|5eme|5e))"
+        out: "cinquième cuisine"
+      - in: "((sixième|6ème|6eme|6e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (six|6) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (six|6)|sixième|6ème|6eme|6e))"
+        out: "sixième cuisine"
+      - in: "((première|premier|1ère|1ere|1re|1er|1e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (un|une|1) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (un|une|1)|première|premier|1ère|1ere|1re|1er|1e))"
+        out: "premier couloir"
+      - in: "((deuxième|seconde|second|2ème|2eme|2e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (deux|2) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (deux|2)|deuxième|seconde|second|2ème|2eme|2e))"
+        out: "deuxième couloir"
+      - in: "((troisième|3ème|3eme|3e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (trois|3) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (trois|3)|troisième|3ème|3eme|3e))"
+        out: "troisième couloir"
+      - in: "((quatrième|4ème|4eme|4e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (quatre|4) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (quatre|4)|quatrième|4ème|4eme|4e))"
+        out: "quatrième couloir"
+      - in: "((cinquième|5ème|5eme|5e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (cinq|5) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (cinq|5)|cinquième|5ème|5eme|5e))"
+        out: "cinquième couloir"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de] douche [de|à|au|du] gauche|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] gauche [de la|de] douche)"
+        out: "douche gauche"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de] douche [de|à|au|du] (centre|milieu)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (centre|milieu) [de la|de] douche)"
+        out: "douche centre"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de] douche [de|à|au|du] (droite|droit)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (droite|droit) [de la|de] douche)"
+        out: "douche droite"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] lavabo [de|à|au|du] gauche|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] gauche [du|de] lavabo)"
+        out: "lavabo gauche"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] lavabo [de|à|au|du] (droite|droit)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (droite|droit) [du|de] lavabo)"
+        out: "lavabo droite"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] bain [de|à|au|du] gauche|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] gauche [du|de] bain)"
+        out: "bain gauche"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] bain [de|à|au|du] (droite|droit)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (droite|droit) [du|de] bain)"
+        out: "bain droite"
 
   # casa_piece sans la chambre, pour « lampe » au singulier.
   casa_piece_lampe:
     values:
-      - in: "(cuisine|cuisinier|cuisiné|cuisaine|cuisème)"
+      - in: "(cuisine|cuisines|cuisinier|cuisiné|cuisaine|cuisème)"
         out: "cuisine"
       - in: "salon"
         out: "salon"
@@ -561,6 +604,45 @@ lists:
         out: "lampe gauche"
       - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon])"
         out: "lampe droite"
+      # Une par une (26 décembre 2026) : « troisième LED cuisine », « 3e
+      # lumière cuisine », « lampe 3 cuisine », « cuisine numéro 3 ». Pas
+      # « lumière cuisine 3 », qui est une luminosité de 3 %.
+      - in: "((première|premier|1ère|1ere|1re|1er|1e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (un|une|1) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (un|une|1)|première|premier|1ère|1ere|1re|1er|1e))"
+        out: "première cuisine"
+      - in: "((deuxième|seconde|second|2ème|2eme|2e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (deux|2) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (deux|2)|deuxième|seconde|second|2ème|2eme|2e))"
+        out: "deuxième cuisine"
+      - in: "((troisième|3ème|3eme|3e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (trois|3) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (trois|3)|troisième|3ème|3eme|3e))"
+        out: "troisième cuisine"
+      - in: "((quatrième|4ème|4eme|4e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (quatre|4) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (quatre|4)|quatrième|4ème|4eme|4e))"
+        out: "quatrième cuisine"
+      - in: "((cinquième|5ème|5eme|5e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (cinq|5) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (cinq|5)|cinquième|5ème|5eme|5e))"
+        out: "cinquième cuisine"
+      - in: "((sixième|6ème|6eme|6e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (six|6) [de la|de|dans la] (cuisine|cuisines)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de|dans la] (cuisine|cuisines) (numéro (six|6)|sixième|6ème|6eme|6e))"
+        out: "sixième cuisine"
+      - in: "((première|premier|1ère|1ere|1re|1er|1e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (un|une|1) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (un|une|1)|première|premier|1ère|1ere|1re|1er|1e))"
+        out: "premier couloir"
+      - in: "((deuxième|seconde|second|2ème|2eme|2e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (deux|2) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (deux|2)|deuxième|seconde|second|2ème|2eme|2e))"
+        out: "deuxième couloir"
+      - in: "((troisième|3ème|3eme|3e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (trois|3) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (trois|3)|troisième|3ème|3eme|3e))"
+        out: "troisième couloir"
+      - in: "((quatrième|4ème|4eme|4e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (quatre|4) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (quatre|4)|quatrième|4ème|4eme|4e))"
+        out: "quatrième couloir"
+      - in: "((cinquième|5ème|5eme|5e) [lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [numéro] (cinq|5) [du|de|dans le] (couloir|couloirs)|[lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de|dans le] (couloir|couloirs) (numéro (cinq|5)|cinquième|5ème|5eme|5e))"
+        out: "cinquième couloir"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de] douche [de|à|au|du] gauche|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] gauche [de la|de] douche)"
+        out: "douche gauche"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de] douche [de|à|au|du] (centre|milieu)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (centre|milieu) [de la|de] douche)"
+        out: "douche centre"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [de la|de] douche [de|à|au|du] (droite|droit)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (droite|droit) [de la|de] douche)"
+        out: "douche droite"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] lavabo [de|à|au|du] gauche|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] gauche [du|de] lavabo)"
+        out: "lavabo gauche"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] lavabo [de|à|au|du] (droite|droit)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (droite|droit) [du|de] lavabo)"
+        out: "lavabo droite"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] bain [de|à|au|du] gauche|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] gauche [du|de] bain)"
+        out: "bain gauche"
+      - in: "([lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot] [du|de] bain [de|à|au|du] (droite|droit)|(lampe|lampes|lamp|lumière|lumières|led|leds|ampoule|spot) [de|du] (droite|droit) [du|de] bain)"
+        out: "bain droite"
       # « Lumière » et « lampe » au singulier : dans la chambre, l'ampoule
       # seule — le bandeau a son mot à lui — ; ailleurs, les lampes de la
       # pièce (packages/lumieres.yaml). Demandé le 14 décembre 2026 :

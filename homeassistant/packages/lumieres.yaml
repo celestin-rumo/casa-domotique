@@ -90,7 +90,7 @@ script:
       # La table vit ici plutôt que dans chaque intent : trois copies
       # finiraient par diverger. Le `trim` compte, la valeur reçue peut
       # traîner une espace.
-      mots:
+      mots: &lampes_nommees
         bandeau: light.chambre_bandeau
         lampe chambre: light.chambre
         # Les deux Hue du salon, appariées le 15 décembre 2026. L'entity_id
@@ -98,6 +98,28 @@ script:
         # compris.
         lampe gauche: light.lampe_salon_gauche
         lampe droite: light.salon_lampe_salon_droite
+        # Une par une (26 décembre 2026) : « éteins troisième lampe cuisine »,
+        # « douche droite à 20 ». Les noms sont ceux de Home Assistant, pas
+        # les entity_id : light.douche_gauche s'appelle « douche centre ».
+        # SEULE TABLE : les intent_script plus bas la reprennent par l'ancre.
+        première cuisine: light.first_led_cuisine
+        deuxième cuisine: light.2eme_led_cuisine
+        troisième cuisine: light.3eme_led_cuisine
+        quatrième cuisine: light.4eme_led_cuisine
+        cinquième cuisine: light.5eme_led_cuisine
+        sixième cuisine: light.6eme_led_cuisine
+        premier couloir: light.signify_netherlands_b_v_ltg005_2
+        deuxième couloir: light.signify_netherlands_b_v_ltg005_3
+        troisième couloir: light.signify_netherlands_b_v_lcg006
+        quatrième couloir: light.signify_netherlands_b_v_ltg005
+        cinquième couloir: light.signify_netherlands_b_v_ltg005_4
+        douche gauche: light.signify_netherlands_b_v_ltg005_5
+        douche centre: light.douche_gauche
+        douche droite: light.douche_droite
+        lavabo gauche: light.signify_netherlands_b_v_ltg005_6
+        lavabo droite: light.signify_netherlands_b_v_ltg005_7
+        bain gauche: light.bain_gauche_couleur
+        bain droite: light.signify_netherlands_b_v_lcg006_2
       mot: "{{ lampe | default('') | trim }}"
       # Aucun mot, ou « les lampes » : toute la pièce. « maison » : toutes les
       # lampes, toutes pièces confondues (« tamise partout »).
@@ -263,27 +285,30 @@ script:
     variables:
       ids: "{{ lampes | default([]) }}"
       c: "{{ couleur | default('') | trim }}"
-      # teinte en degrés, saturation de départ en pourcent.
-      teintes:
-        rouge: [0, 100]
-        corail: [14, 70]
-        orange: [30, 100]
-        ambre: [42, 100]
-        or: [48, 85]
-        jaune: [58, 100]
-        citron: [80, 100]
-        vert: [120, 100]
-        menthe: [150, 65]
-        turquoise: [172, 100]
-        cyan: [185, 100]
-        bleu ciel: [205, 65]
-        bleu: [240, 100]
-        indigo: [255, 100]
-        lavande: [265, 45]
-        violet: [280, 100]
-        magenta: [305, 100]
-        rose: [335, 65]
-        blanc: [0, 0]
+      # teinte en degrés, saturation de départ en pourcent. EN GABARIT, pas en
+      # YAML : en fusionnant les packages, Home Assistant retire les zéros des
+      # listes. [0, 100] devenait [100], et « rouge » comme « blanc »
+      # finissaient en erreur (26 décembre 2026).
+      teintes: >-
+        {{ {'rouge': [0, 100],
+            'corail': [14, 70],
+            'orange': [30, 100],
+            'ambre': [42, 100],
+            'or': [48, 85],
+            'jaune': [58, 100],
+            'citron': [80, 100],
+            'vert': [120, 100],
+            'menthe': [150, 65],
+            'turquoise': [172, 100],
+            'cyan': [185, 100],
+            'bleu ciel': [205, 65],
+            'bleu': [240, 100],
+            'indigo': [255, 100],
+            'lavande': [265, 45],
+            'violet': [280, 100],
+            'magenta': [305, 100],
+            'rose': [335, 65],
+            'blanc': [0, 0]} }}
       s_dit: "{{ {'vif': 100, 'pastel': 35}.get(saturation | default(''), saturation | default('')) }}"
     sequence:
       - condition: template
@@ -458,17 +483,12 @@ intent_script:
   # mais le micro ne connaît, pour la luminosité, que « règle » et « allume » :
   # même manque que pour la couleur, même remède.
   #
-  # La table des lampes est la jumelle de celles de CouleurLampe et
-  # d'EtatLampe. Elles doivent rester d'accord : une lampe ajoutée à l'une
-  # manque aux autres.
+  # La table des lampes est celle de script.lumiere_pas, reprise par son ancre
+  # YAML ici et dans les intents suivants.
   LuminositeLampe:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           # « les lampes » : celles de la pièce du satellite. « lumière » ou
           # « lampe » au singulier : l'ampoule seule dans la chambre, la pièce
           # ailleurs (14 décembre 2026).
@@ -593,17 +613,11 @@ intent_script:
             data:
               brightness_pct: "{{ niveau }}"
 
-  # « Bandeau éteint », « lampes allumées ». Troisième copie de la table des
-  # lampes, avec LuminositeLampe et CouleurLampe : une lampe ajoutée l'est
-  # dans les trois.
+  # « Bandeau éteint », « lampes allumées ».
   EtatLampe:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           # « les lampes » : celles de la pièce du satellite ; « lumière » et
           # « lampe » : l'ampoule dans la chambre, la pièce ailleurs.
           cible: >-
@@ -624,11 +638,7 @@ intent_script:
   CouleurLampe:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           # « les lampes » : celles de la pièce du satellite ; « lumière » et
           # « lampe » : l'ampoule dans la chambre, la pièce ailleurs. C'est ce
           # qui fait que « mets lumière rose » dit dans la chambre ne touche
@@ -656,11 +666,7 @@ intent_script:
   SaturationLampe:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           mot: "{{ casa_lampe | default('') }}"
           cible: >-
             {{ [lampes[mot]] if mot in lampes else
@@ -680,11 +686,7 @@ intent_script:
   SaturationPas:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           mot: "{{ casa_lampe | default('') }}"
           cible: >-
             {{ [lampes[mot]] if mot in lampes else
@@ -702,11 +704,7 @@ intent_script:
   TeinteLampe:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           mot: "{{ casa_lampe | default('') }}"
           cible: >-
             {{ [lampes[mot]] if mot in lampes else
@@ -727,11 +725,7 @@ intent_script:
   LampeBlanc:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
                (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
@@ -748,11 +742,7 @@ intent_script:
   LampeBlancPas:
     action:
       - variables:
-          lampes:
-            bandeau: light.chambre_bandeau
-            lampe chambre: light.chambre
-            lampe gauche: light.lampe_salon_gauche
-            lampe droite: light.salon_lampe_salon_droite
+          lampes: *lampes_nommees
           cible: >-
             {{ [lampes[casa_lampe]] if casa_lampe in lampes else
                (['light.chambre'] if casa_lampe in ['lumière', 'lampe'] and (preferred_area_id | default('bedroom')) == 'bedroom' else
