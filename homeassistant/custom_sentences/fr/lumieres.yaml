@@ -152,6 +152,7 @@ intents:
       - sentences:
           # « à » facultatif : « Mais, Bordeaux, dix pourcent » (15 décembre).
           - "<mets> [le|la|l'] {casa_lampe} [à] <casa_luminosite>"
+          - "<allume> [le|la|l'] {casa_lampe_nom:casa_lampe} [à] <casa_luminosite>"
           # « bandeau cent », « lampes à cinquante pourcent ».
           - "[le|la|l'] {casa_lampe} [à] <casa_luminosite>"
           - "[(<mets>|règle|régler)] [la] luminosité [de|du|de la|des] [le|la|l'] {casa_lampe} [à] <casa_luminosite>"
@@ -237,6 +238,7 @@ intents:
     data:
       - sentences:
           - "[<mets>] [le|la|l'] {casa_lampe} [en] {casa_couleur} [{casa_sat}]"
+          - "<allume> [le|la|l'] {casa_lampe_nom:casa_lampe} [en] {casa_couleur} [{casa_sat}]"
       # « L'amprose » : « lampe rose » (synthèse, 23 décembre 2026).
       - sentences:
           - "(l'amprose|l’amprose|l'emprose|l’emprose|l'emperose|l’emperose)"
@@ -396,7 +398,7 @@ intents:
     data:
       - sentences:
           - "(<mets>|<allume>) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
-          - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
+          - "[les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [en] {casa_couleur}"
           # La couleur avant la pièce : « lampe rose chambre ».
           - "[(mets|mettre|passe|passer|allume|allumer)] [les|la] (lampe|lampes|lumière|lumières) [en] {casa_couleur} [(dans|à|de|du|de la|dans la|dans le)] [la|le] {casa_piece}"
           # La pièce seule, puis la couleur : « couloir rose », « salon en
@@ -494,9 +496,11 @@ lists:
         out: "lampe chambre"
       # Les deux Hue du salon (15 décembre 2026) : « lampe gauche », « la
       # lampe de droite », « lampe salon gauche », ou le côté seul.
-      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] gauche)"
+      # « La lumière du salon droite », « salon gauche » : « lumière » et la
+      # pièce seule manquaient (salon, 26 décembre 2026, 22 h 34).
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (gauche|gauches) [[du] salon])"
         out: "lampe gauche"
-      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] droite)"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon])"
         out: "lampe droite"
 
   # casa_piece sans la chambre, pour « lampe » au singulier.
@@ -553,9 +557,9 @@ lists:
         out: "lampe chambre"
       # Les deux Hue du salon : « lampe gauche rouge », « lampe de droite
       # à 50 », « gauche en bleu ».
-      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] gauche)"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (gauche|gauches) [[du] salon])"
         out: "lampe gauche"
-      - in: "([lampe|lamp|lampe salon|lampe du salon] [de] droite)"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon])"
         out: "lampe droite"
       # « Lumière » et « lampe » au singulier : dans la chambre, l'ampoule
       # seule — le bandeau a son mot à lui — ; ailleurs, les lampes de la
