@@ -44,7 +44,14 @@ intents:
           # une lampe, l'heure pour un pourcentage.
           - "[le] (réveil|reveil|réveille|réveiller) [demain] [à|pour] {reveil_heure} [heure|heures] [{reveil_minutes}]"
           - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure}(heure|heures) [{reveil_minutes}]"
-          - "[le] (réveil|reveil) [demain] [à|pour] {reveil_heure}[ ]h[ ][{reveil_minutes}]"
+          - "[le] (réveil|reveil|réveille) [demain] [à|pour] {reveil_heure}[ ]h[ ][{reveil_minutes}]"
+          # « Réveil à 07h00 », « 07:30 » : le moteur en ligne du salon écrit
+          # l'heure ainsi (26 décembre 2026). « 00 » n'est pas dans la liste
+          # des minutes, d'où la forme à part.
+          - "[(<mets>|règle|programme)] [le] (réveil|reveil|réveille) [demain] [à|pour] {reveil_heure}[ ](h|:)[ ]00"
+          - "[(<mets>|règle|programme)] [le] (réveil|reveil|réveille) [demain] [à|pour] {reveil_heure}:{reveil_minutes}"
+          - "(réveille-moi|réveille moi|réveil-moi) [(à|pour)] {reveil_heure}[ ](h|:)[ ]00"
+          - "(réveille-moi|réveille moi|réveil-moi) [(à|pour)] {reveil_heure}:{reveil_minutes}"
   ActiverReveil:
     data:
       - sentences:

@@ -699,7 +699,9 @@ expansion_rules:
   # « Était cuisine », « Et tes chambre », « Et des… », « Il est un tout » :
   # la première famille d'erreurs sur 180 essais de synthèse, trois voix,
   # propre, bruité, lointain (23 décembre 2026).
-  eteins: "(éteins|était|étais|il était|il était à|il était un|il est un|j'étais|j’étais|et tes|et t'es|et t’es|et des|et un|et tin|étant|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
+  # « C'est un tout », « C'est un télé », « C'est en musique » : de loin, par
+  # Kroko comme par le moteur en ligne (26 décembre 2026).
+  eteins: "(éteins|c'est un|c’est un|c'est en|c’est en|était|étais|il était|il était à|il était un|il est un|j'étais|j’étais|et tes|et t'es|et t’es|et des|et un|et tin|étant|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
@@ -710,8 +712,10 @@ expansion_rules:
   # « Alume salon », un seul l, le 23 à 17 h 27.
   # « Allez une chambre », « À l'une chambre », « A l'hum telle aide »
   # (« allume télé », le 23 à 17 h 36).
-  allume: "(allume|allez une|allez nous|aller|aller une|à une|à l'une|à l’une|a l'une|a l’une|a l'hum|a l’hum|à l'hum|à l’hum|alum|alume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
+  # « A nous salon » : « allume salon » au salon, le 26 décembre à 16 h 47.
+  allume: "(allume|a nous|à nous|allez une|allez nous|aller|aller une|à une|à l'une|à l’une|a l'une|a l’une|a l'hum|a l’hum|à l'hum|à l’hum|alum|alume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.
-  tamise: "(tamise|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise|t'as mise|t’as mise|t'amise|t’amise|on tamise|elle tamise|talise|amise)"
+  # « T'as mis beaucoup », « T'amuse beaucoup » (26 décembre 2026).
+  tamise: "(tamise|t'as mis|t’as mis|t'amuse|t’amuse|t'amuses|t’amuses|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise|t'as mise|t’as mise|t'amise|t’amise|on tamise|elle tamise|talise|amise)"

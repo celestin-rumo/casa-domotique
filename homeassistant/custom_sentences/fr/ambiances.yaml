@@ -88,7 +88,9 @@ lists:
       # « cinéma » reviendra avec la TV : le mot ne sert à rien tant que
       # script.mood_cinema n'existe pas, et packages/ambiances.yaml
       # répondrait qu'il ne connaît pas l'ambiance.
-      - in: "(détente|détentes|déteinte|détend)"
+      # « Mais des tentes », « Mais des teintes », « Mes tantes » : « mets
+      # détente » par le moteur en ligne du salon (26 décembre 2026).
+      - in: "(détente|détentes|déteinte|détend|des tentes|des teintes|tantes)"
         out: "détente"
       - in: "focus"
         out: "focus"
@@ -100,7 +102,7 @@ lists:
       # « Lance Cas là » : « lance câlin » par piper, Kroko (18 décembre
       # 2026), après trois essais ratés au micro de la chambre la veille au
       # soir.
-      - in: "(câlin|calin|câla|cala|cas là|ca là|câ là|kala|calins|câlins)"
+      - in: "(câlin|calin|câla|cala|cas là|ca là|câ là|kala|calins|câlins|canal|call)"
         out: "câlin"
       - in: "(donne-moi|donne moi|donne-lui|donne lui|donne nous|donne-nous) envie de faire (du sexe|l'amour)"
         out: "câlin"
