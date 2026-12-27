@@ -380,7 +380,8 @@ intents:
           - "<allume> [la|le|les] {casa_piece}"
           - "<allume> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} (allumées|allumé|on)"
-          - "<allume> [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
+          # « Allume l'offre salon » : « allume lampe salon » (27 décembre 2026).
+          - "<allume> [la] (lampe|l'offre|l’offre) [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece}"
       # « Bonsoir » en rentrant : le salon, la cuisine et le couloir s'allument
       # (22 décembre 2026). Les trois pièces sont fixées ici ; l'ordre intégré
       # répondrait « Bonsoir » sans rien allumer.
@@ -393,7 +394,9 @@ intents:
           casa_piece_3: "couloir"
       # « Lampes salon 50 », « mets les lumières de la cuisine à 30 pourcent ».
       - sentences:
-          - "[(mets|mettre|passe|passer|allume|règle)] [les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} [à] <casa_luminosite>"
+          - "[(mets|mettre|passe|passer|allume|règle)] [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece} [à] <casa_luminosite>"
+          # « Lampe salon 100% », refusé deux fois au salon le 27 décembre 2026.
+          - "[(<mets>|<allume>|règle)] [la] lampe [de|du|de la|dans|dans la|dans le] {casa_piece_lampe:casa_piece} [à] <casa_luminosite>"
 
   PieceCouleur:
     data:
