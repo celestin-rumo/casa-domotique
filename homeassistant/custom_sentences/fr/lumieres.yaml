@@ -101,7 +101,7 @@ intents:
           # Dans une pièce nommée, ou partout : « tamise le salon »,
           # « tamise les lampes de la douche », « salon tamisé ».
           - "<tamise> [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
-          - "{casa_piece} (tamisé|tamisée|tamisés|tamisées)"
+          - "{casa_piece} (<tamise>|tamisée|tamisés|tamisées)"
           # « Baisse beaucoup la luminosité [de la cuisine] » : le grand pas,
           # c'est tamiser.
           - "(baisse|baisser|diminue|diminuer) beaucoup [la] luminosité"
@@ -118,6 +118,8 @@ intents:
           - "<tamise> {casa_lampe} (beaucoup|à fond)"
           - "{casa_lampe} [au] minimum"
           - "<tamise> [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece} (beaucoup|à fond|au maximum)"
+          # La pièce d'abord : « Salon, t'as mis beaucoup » (27 décembre 2026).
+          - "{casa_piece} <tamise> (beaucoup|à fond|au maximum)"
           - "<tamise> (beaucoup|à fond) [les lampes|les lumières|la lumière] [de|du|de la|des|dans|dans la|dans le|au] [la|le|l'] {casa_piece}"
 
   # L'inverse de tamiser, demandé le 30 novembre 2026 : le même grand pas,
@@ -462,13 +464,16 @@ lists:
     values:
       # « Est un cuisinier » : « éteins cuisine » au salon (16 décembre 2026) ;
       # « Est un cuisiné » le 21.
-      - in: "(cuisine|cuisines|cuisinier|cuisiné|cuisaine|cuisème)"
+      - in: "(cuisine|cuisines|cuisinier|cuisiné|cuisaine|cuisème|« cuisine »)"
         out: "cuisine"
-      - in: "salon"
+      # « Tu as mis beaucoup « salon ». » : le moteur en ligne met parfois la
+      # pièce entre guillemets, que Home Assistant n'enlève pas. « La mise
+      # Salomon » : « tamise salon » dans la chambre (27 décembre 2026).
+      - in: "(salon|salomon|« salon »)"
         out: "salon"
       # « Est un musique charnier » : « éteins musique chambre » dans la
       # chambre (22 décembre 2026).
-      - in: "(chambre|chambres|charnier)"
+      - in: "(chambre|chambres|charnier|« chambre »)"
         out: "chambre"
       - in: "(salle de bain|salle de bains|bain)"
         out: "salle de bain"
@@ -478,7 +483,7 @@ lists:
         out: "bureau"
       # « Vouloir rose », « beaucoup couleur » : « couloir » au micro du
       # salon (16 décembre 2026).
-      - in: "(couloir|vouloir|couleur)"
+      - in: "(couloir|vouloir|couleur|« couloir »)"
         out: "couloir"
       # Toutes les pièces d'un coup : « éteins les lampes partout »,
       # « tamise toute la maison ». Pas une zone, packages/lumieres.yaml
@@ -807,4 +812,5 @@ expansion_rules:
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.
   # « T'as mis beaucoup », « T'amuse beaucoup » (26 décembre 2026).
-  tamise: "(tamise|t'as mis|t’as mis|t'amuse|t’amuse|t'amuses|t’amuses|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise|t'as mise|t’as mise|t'amise|t’amise|on tamise|elle tamise|talise|amise)"
+  # « Tu as mis beaucoup » au salon (27 décembre 2026).
+  tamise: "(tamise|tu as mis|t'as mis|t’as mis|t'amuse|t’amuse|t'amuses|t’amuses|tamiser|tamisa|tamisé|ta mise|la mise|tamis|sa mise|t'as mise|t’as mise|t'amise|t’amise|on tamise|elle tamise|talise|amise)"
