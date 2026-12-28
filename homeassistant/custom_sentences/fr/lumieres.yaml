@@ -510,9 +510,9 @@ lists:
       # lampe de droite », « lampe salon gauche », ou le côté seul.
       # « La lumière du salon droite », « salon gauche » : « lumière » et la
       # pièce seule manquaient (salon, 26 décembre 2026, 22 h 34).
-      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (gauche|gauches) [[du] salon])"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (gauche|gauches) [[du] salon]|(salon|selon) (lampe|lamp|lampes|lumière|lumières) [de|à] (gauche|gauches)|selon [de|à] (gauche|gauches))"
         out: "lampe gauche"
-      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon])"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon]|(salon|selon) (lampe|lamp|lampes|lumière|lumières) [de|à] (droite|droites|droit)|selon [de|à] (droite|droites|droit))"
         out: "lampe droite"
       # Une par une (26 décembre 2026) : « troisième LED cuisine », « 3e
       # lumière cuisine », « lampe 3 cuisine », « cuisine numéro 3 ». Pas
@@ -608,9 +608,9 @@ lists:
         out: "lampe chambre"
       # Les deux Hue du salon : « lampe gauche rouge », « lampe de droite
       # à 50 », « gauche en bleu ».
-      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (gauche|gauches) [[du] salon])"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (gauche|gauches) [[du] salon]|(salon|selon) (lampe|lamp|lampes|lumière|lumières) [de|à] (gauche|gauches)|selon [de|à] (gauche|gauches))"
         out: "lampe gauche"
-      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon])"
+      - in: "([lampe|lamp|lampes|lumière|lumières] [[du] salon] [de|à] (droite|droites|droit) [[du] salon]|(salon|selon) (lampe|lamp|lampes|lumière|lumières) [de|à] (droite|droites|droit)|selon [de|à] (droite|droites|droit))"
         out: "lampe droite"
       # Une par une (26 décembre 2026) : « troisième LED cuisine », « 3e
       # lumière cuisine », « lampe 3 cuisine », « cuisine numéro 3 ». Pas

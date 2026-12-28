@@ -6,7 +6,8 @@
 #
 # QUI CHANGE. L'enceinte de la pièce du satellite, comme pour la musique
 # (packages/musique.yaml), ou celle de la pièce dite. Au salon, si la musique
-# ne joue pas et que la télé est allumée, c'est la télé.
+# ne joue pas et que la télé est allumée, c'est la télé — sauf « musique 50 »,
+# qui nomme la musique (casa_musique).
 #
 # PENDANT L'ÉCOUTE, le son est déjà baissé au quart (packages/voix.yaml) : le
 # volume lu à ce moment n'est pas le vrai. voix.yaml garde donc le vrai dans
@@ -80,7 +81,7 @@ intent_script:
             {%- if casa_tele is defined -%}{%- set l = [tv] -%}
             {%- elif p -%}{%- set l = t.get(p, []) -%}
             {%- elif not salon -%}{%- set l = ['media_player.ma_chambre'] -%}
-            {%- elif not musique and states(tv) in ['playing', 'paused', 'on'] -%}{%- set l = [tv] -%}
+            {%- elif casa_musique is not defined and not musique and states(tv) in ['playing', 'paused', 'on'] -%}{%- set l = [tv] -%}
             {%- else -%}{%- set l = ['media_player.ma_salon'] -%}
             {%- endif -%}
             {{ l | reject('is_state', ['unknown', 'unavailable', 'off']) | list }}

@@ -40,7 +40,30 @@ intents:
           casa_pas: 10
           casa_tele: "oui"
 
+      # « Musique 50 », « musique 50% », « musique salon volume 50 » (salon,
+      # 28 décembre 2026). casa_musique : l'enceinte, même si la télé est
+      # allumée.
+      - sentences:
+          - "[(<mets>|<volume_verbe>)] [la] <musique_mot> [<volume_mot>] [(à|a)] <volume_nombre> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "[(<mets>|<volume_verbe>)] [la] <musique_mot> [(dans|à|au|de|du)] [la|le|l'] {casa_piece} [<volume_mot>] [(à|a)] <volume_nombre>"
+          - "[(<mets>|<volume_verbe>)] [le] <volume_mot> [de] [la] <musique_mot> [(à|a)] <volume_nombre> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+        slots:
+          casa_musique: "oui"
+      - sentences:
+          - "<volume_baisse> [un peu] [le <volume_mot> de] [la] <musique_mot> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "[la] <musique_mot> moins fort [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+        slots:
+          casa_pas: -10
+          casa_musique: "oui"
+      - sentences:
+          - "<volume_monte> [un peu] [le <volume_mot> de] [la] <musique_mot> [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+          - "[la] <musique_mot> plus fort [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+        slots:
+          casa_pas: 10
+          casa_musique: "oui"
+
 expansion_rules:
+  musique_mot: "(musique|musiques|music)"
   volume_nombre: "({casa_volume}|{casa_nombre_ecrit:casa_volume}) [(pourcent|pour cent|%)]"
   # « Baisse volemeuse » : « baisse volume » au salon (25 décembre 2026).
   volume_mot: "(volume|volumes|volemeuse|volumeuse|son)"
