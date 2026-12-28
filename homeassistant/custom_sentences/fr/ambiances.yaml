@@ -92,6 +92,12 @@ lists:
       # détente » par le moteur en ligne du salon (26 décembre 2026).
       - in: "(détente|détentes|déteinte|détend|des tentes|des teintes|tantes)"
         out: "détente"
+      # « Mais tant » : la chambre, 27 décembre 2026 à 22 h 12. Sans cette
+      # entrée, le HassMediaSearchAndPlay intégré (« mais » y vaut « mets »)
+      # cherche la musique « tant » et bloque le Nabu 31 secondes. La phrase
+      # entière : « tant » seul ne doit rien lancer.
+      - in: "(mais|mets) tant"
+        out: "détente"
       - in: "focus"
         out: "focus"
       # « Chiot », « Câla » : ce que Kroko écrit pour « chillos » et « câlin »
