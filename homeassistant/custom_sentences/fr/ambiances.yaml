@@ -13,18 +13,25 @@ intents:
   LancerAmbiance:
     data:
       - sentences:
-          # « dans la chambre » est accepté et ne change rien : les ambiances
-          # sont celles de la chambre, d'où qu'on les lance (novembre 2026).
+          # Les ambiances sont celles de la chambre, d'où qu'on les lance
+          # (novembre 2026). Sauf câlin, qui existe aussi au salon : la pièce
+          # dite est donc retenue (28 décembre 2026).
           # <mets> (lumieres.yaml) : « Mes détente » est ce que Kroko écrit
           # pour « mets détente » (15 décembre 2026).
           # <allume> : « allume câlin » (18 décembre 2026).
-          - "(<mets>|<allume>|lance|passe en|active) [le mode|l'ambiance|mode|ambiance] {casa_ambiance} [(dans|à|de) [la] chambre]"
-          - "[le ]mode {casa_ambiance} [(dans|à|de) [la] chambre]"
-          - "ambiance {casa_ambiance} [(dans|à|de) [la] chambre]"
+          - "(<mets>|<allume>|lance|passe en|active) [le mode|l'ambiance|mode|ambiance] {casa_ambiance}"
+          - "[le ]mode {casa_ambiance}"
+          - "ambiance {casa_ambiance}"
+      - sentences:
+          - "(<mets>|<allume>|lance|passe en|active) [le mode|l'ambiance|mode|ambiance] {casa_ambiance} [dans|à|de] [la] chambre"
+          - "[le ]mode {casa_ambiance} [dans|à|de] [la] chambre"
+          - "ambiance {casa_ambiance} [dans|à|de] [la] chambre"
+          - "{casa_ambiance} [dans|à|de] [la] chambre"
+        slots:
+          casa_piece: "chambre"
       # Les tournures qui sont une ambiance à elles seules.
       - sentences:
           - "{casa_ambiance}"
-          - "{casa_ambiance} (dans|à) [la] chambre"
       # « Éteins tout » = toute la maison, lampes ET musique (script.mood_off).
       # Par la règle <eteins> de lumieres.yaml, pour que chaque graphie que
       # Kroko invente pour « éteins » (« est ta », « il est en »…) vaille ici
@@ -37,6 +44,15 @@ intents:
           - "<eteins> tout (et la musique|lampes et musique|les lampes et la musique)"
         slots:
           casa_ambiance: "tout éteindre"
+
+  # « Lance câlin au salon » (28 décembre 2026) : script.calin_salon. Dit au
+  # Voice PE du salon, « lance câlin » suffit (packages/ambiances.yaml).
+  CalinSalon:
+    data:
+      - sentences:
+          - "[(<mets>|<allume>|lance|lancer|passe en|active)] [le mode|l'ambiance|mode|ambiance] <calin> [dans|à|au|de|du] [le|la] (salon|salomon|« salon »)"
+          - "[(<mets>|<allume>|lance|lancer|passe en|active)] [le mode|l'ambiance|mode|ambiance] (salon|salomon|« salon ») <calin>"
+          - "on se fait (un|des) <calin> [dans|à|au|de|du] [le|la] (salon|salomon|« salon »)"
 
   # Les ambiances d'UNE pièce : ses scènes, trouvées par un mot de leur nom
   # (packages/ambiances.yaml). La pièce est facultative : sans elle, c'est
@@ -61,6 +77,11 @@ intents:
       # cherché dans les scènes, « Nightly chill » dans la chambre.
       - sentences:
           - "(tamisé|tamisée|tamiser) {casa_scene} [[(dans|à|au|de|du)] [la|le|l'] {casa_piece}]"
+
+expansion_rules:
+  # Les mêmes graphies que « câlin » dans casa_ambiance, plus bas : une liste
+  # ne peut pas servir à deux intents sans donner deux lectures.
+  calin: "(câlin|calin|câla|cala|cas là|ca là|câ là|kala|calins|câlins|canal|call)"
 
 lists:
   # Un mot cherché dans le nom des scènes de la pièce ; out est ce mot-là.

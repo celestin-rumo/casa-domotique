@@ -75,6 +75,73 @@ input_number:
   volume_calin:
     { name: Câlin · volume, icon: mdi:volume-medium, min: 0, max: 100, step: 1, unit_of_measurement: "%", mode: slider }
 
+# CÂLIN AU SALON (demandé par Celestin le 28 décembre 2026) : la playlist et
+# le volume de Câlin, sur la WiiM du salon ; la cuisine en « Tamisé film » ;
+# les deux lampes du salon à 12 % dans le rose de « bain sexy ». La chambre
+# n'est pas touchée : son Câlin à elle reste script.mood_calin.
+script:
+  calin_salon:
+    alias: Câlin au salon
+    icon: mdi:heart
+    mode: restart
+    variables:
+      lampes: [light.lampe_salon_gauche, light.salon_lampe_salon_droite]
+      # La scène de la cuisine contient « couloir 3 » : éteinte après elle,
+      # comme le fait script.ambiance_film.
+      couloir: >-
+        {{ (state_attr('scene.tamise', 'entity_id') or []) | select('in', area_entities('couloir')) | list }}
+      # Le même réglage que Câlin dans la chambre (scripts.yaml).
+      brut: "{{ states('input_text.musique_calin') | trim }}"
+      musique: "{{ brut if brut not in ['', 'unknown', 'unavailable'] else 'Chillos' }}"
+    sequence:
+      - service: scene.turn_on
+        target: { entity_id: scene.tamise }
+        continue_on_error: true
+      - if: "{{ couloir | count > 0 }}"
+        then:
+          - service: light.turn_off
+            target: { entity_id: "{{ couloir }}" }
+            continue_on_error: true
+      # Deux passages de plus pour une lampe qui n'aurait pas suivi, avec sa
+      # couleur : script.lumieres_retenter ne porte que la luminosité.
+      - repeat:
+          count: 3
+          sequence:
+            - variables:
+                restent: "{{ lampes | select('has_value') | list if repeat.first else lampes | select('is_state', 'off') | list }}"
+            - if: "{{ restent | count > 0 }}"
+              then:
+                - service: light.turn_on
+                  target: { entity_id: "{{ restent }}" }
+                  data:
+                    brightness_pct: 12
+                    rgb_color: [255, 30, 94]
+                  continue_on_error: true
+                - delay: { seconds: 1 }
+      # L'app ne doit plus montrer l'ambiance d'avant (comme ambiance_film).
+      - service: input_select.select_option
+        target: { entity_id: input_select.mood }
+        data: { option: aucune }
+        continue_on_error: true
+      # Le volume avant la musique, plafonné, comme dans scripts.yaml.
+      - service: media_player.volume_set
+        target: { entity_id: media_player.ma_salon }
+        data:
+          volume_level: >-
+            {%- set r = states('input_number.volume_calin') | float(0) -%}
+            {%- set v = r if r > 0 else 15 -%}
+            {%- set m = states('input_number.volume_max') | float(0) -%}
+            {{ (([v, m] | min if m > 0 else v) / 100) | round(2) }}
+        continue_on_error: true
+      - if: "{{ musique | lower != 'aucune' }}"
+        then:
+          - service: script.play_playlist
+            data:
+              name: "{{ musique }}"
+              player: media_player.ma_salon
+              radio_mode: false
+              aleatoire: true
+
 # Lancer une ambiance à la voix. Les phrases sont dans
 # custom_sentences/fr/ambiances.yaml, et chacune y donne un mot — « câlin »,
 # « focus » — que ce tableau ramène au script. Un mot absent du tableau ne
@@ -92,8 +159,13 @@ intent_script:
             au lit: script.au_lit
       - condition: template
         value_template: "{{ casa_ambiance in scripts }}"
+      # Câlin est le seul à exister aussi au salon : sans pièce dite, c'est
+      # celui du satellite qui a entendu ; « câlin dans la chambre » l'emporte.
       - service: script.turn_on
-        target: { entity_id: "{{ scripts[casa_ambiance] }}" }
+        target:
+          entity_id: >-
+            {{ 'script.calin_salon' if casa_ambiance == 'câlin' and casa_piece is not defined
+               and preferred_area_id | default('') in ['living_room', 'kitchen'] else scripts[casa_ambiance] }}
     # Pas de `speech` : l'assistant ne répète pas ce qu'il vient de faire.
     # Une ambiance se voit et s'entend — les lampes changent, la musique
     # part. Le satellite joue déjà son petit son de fin ; une phrase en plus
@@ -102,6 +174,12 @@ intent_script:
     # La règle du dépôt : on se tait quand l'effet est perceptible, on parle
     # quand il ne l'est pas. L'heure du réveil se confirme donc toujours
     # (packages/reveil.yaml), et la météo répond, évidemment.
+
+  # « Câlin au salon », d'où qu'on le dise.
+  CalinSalon:
+    action:
+      - service: script.turn_on
+        target: { entity_id: script.calin_salon }
 
   # LES AMBIANCES D'UNE PIÈCE : les scènes de Home Assistant rangées dans sa
   # zone (« Bain normal » dans la salle de bain, « Tamisé chill » au salon).
