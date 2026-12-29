@@ -190,7 +190,7 @@ intents:
       # 2026 : dans la chambre, « lumière » est l'ampoule, « bandeau » le
       # flux gradient.
       - sentences:
-          - "<eteins> [la] (lampe|lamp|l'ampe|l’ampe|lumière)"
+          - "<eteins> [la|sa] (lampe|lamp|l'ampe|l’ampe|lumière)"
         slots:
           casa_seule: "oui"
 
@@ -359,7 +359,7 @@ intents:
           # intégré le comprend aussi, mais ne sait pas que le salon
           # commande la cuisine (15 décembre 2026).
           - "<eteins> [la|le|les] {casa_piece}"
-          - "<eteins> [les|la] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
+          - "<eteins> [les|la|sa|ses] (lampes|lumières|lumière) [de|du|de la|des|dans|dans la|dans le] {casa_piece}"
           - "(arrête|arrêter|arrete) [les|la] (lampes|lumières|lumière) [de|du|de la|dans|dans la|dans le] {casa_piece}"
           - "[les] (lampes|lumières) [de|du|de la|dans|dans la|dans le] {casa_piece} {casa_etat_off}"
           # « Lampe » au singulier, comme on le dit : « éteins lampe salon ».
@@ -795,7 +795,9 @@ expansion_rules:
   # propre, bruité, lointain (23 décembre 2026).
   # « C'est un tout », « C'est un télé », « C'est en musique » : de loin, par
   # Kroko comme par le moteur en ligne (26 décembre 2026).
-  eteins: "(éteins|c'est un|c’est un|c'est en|c’est en|était|étais|il était|il était à|il était un|il est un|j'étais|j’étais|et tes|et t'es|et t’es|et des|et un|et tin|étant|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
+  # « Oui. Éteins les lampes du salon. », « Éteins sa lumière » : le moteur
+  # en ligne au salon (29 décembre 2026) ; le « oui » est la fin de « Nabu ».
+  eteins: "[oui] (éteins|c'est un|c’est un|c'est en|c’est en|était|étais|il était|il était à|il était un|il est un|j'étais|j’étais|et tes|et t'es|et t’es|et des|et un|et tin|étant|éteint|éteindre|est un|était un|étain|étend|état|etat|étape|latin|et en|et ta|est ta|est à|est en|et ça en|il est en|qui est un|mettez en|mettez|l'éteint|l’éteint|coupe|couper)"
   # « Aveu salon » : « allume salon » dit au salon, musique en fond (15
   # décembre 2026). « Alllume », trois l : quatre fois dans la chambre le
   # soir du 15 et le matin du 16 décembre, « Alllume lampe », « Alllume
@@ -807,7 +809,7 @@ expansion_rules:
   # « Allez une chambre », « À l'une chambre », « A l'hum telle aide »
   # (« allume télé », le 23 à 17 h 36).
   # « A nous salon » : « allume salon » au salon, le 26 décembre à 16 h 47.
-  allume: "(allume|a nous|à nous|allez une|allez nous|aller|aller une|à une|à l'une|à l’une|a l'une|a l’une|a l'hum|a l’hum|à l'hum|à l’hum|alum|alume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
+  allume: "[oui] (allume|a nous|à nous|allez une|allez nous|aller|aller une|à une|à l'une|à l’une|a l'une|a l’une|a l'hum|a l’hum|à l'hum|à l’hum|alum|alume|un lieu|allumer|allu|allumé|aveu|alllume|allule|allez|a le|annu)"
   # « Ta mise lamp », « La mise », « Tamisa » : « tamise » au micro. « Tamis
   # beaucoup », « Sa mise Bando » : le 16 décembre 2026 au réveil.
   # « T’as mise beaucoup couleur » : « tamise beaucoup couloir » au salon.
